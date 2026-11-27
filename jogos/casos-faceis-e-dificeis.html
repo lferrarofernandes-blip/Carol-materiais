@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casos Difíceis</title>
+<style>
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+:root{
+  --vinho:#2a1119; --vinho2:#3d1a24; --bordo:#7a2335;
+  --papel:#fcf6ea; --papel2:#f1e6d2; --ink:#2b2420; --ink2:#4f443c;
+  --muted:#8d8277; --linha:#d8ccb6;
+  --ouro:#d4a33c; --ouro-l:#fdf5e2;
+  --ok:#2f7a4c; --ok-l:#e5f2ea; --no:#a93a28; --no-l:#fceeea;
+  --tinta:#30557a; --tinta-l:#e9f0f7; --alerta:#b06a12; --alerta-l:#fdf2e2;
+}
+body{
+  font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;
+  background:var(--vinho);
+  background-image:radial-gradient(circle at 20% 8%,rgba(122,35,53,.42),transparent 48%),
+                   radial-gradient(circle at 82% 88%,rgba(212,163,60,.14),transparent 44%),
+                   repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 2px,transparent 2px 9px);
+  background-attachment:fixed; min-height:100vh; color:var(--ink); font-size:16px; line-height:1.55;
+}
+.wrap{ max-width:730px; margin:0 auto; padding:16px 16px 70px; }
+
+.cab{ text-align:center; margin-bottom:14px; }
+.cab-t{ font-size:27px; font-weight:800; color:var(--ouro); letter-spacing:.07em; text-shadow:2px 2px 0 rgba(0,0,0,.5); }
+.cab-s{ font-size:12.5px; color:#c8a6ae; font-weight:700; margin-top:2px; }
+
+.topo{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center; margin-bottom:14px; }
+.nb{
+  background:rgba(255,255,255,.1); border:2.5px solid #9d7d84; border-radius:20px;
+  padding:7px 15px; font-family:inherit; font-size:13px; font-weight:800; color:#fff; cursor:pointer;
+}
+.nb:hover{ background:rgba(255,255,255,.2); }
+.cont{ background:var(--ouro); color:#3a2a06; border:2.5px solid #1a0d10; border-radius:20px; padding:6px 15px; font-size:13px; font-weight:800; }
+
+.tela{ display:none; } .tela.on{ display:block; animation:sobe .25s ease; }
+@keyframes sobe{ from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+.ficha{
+  background:var(--papel); border-radius:5px; padding:19px 21px; margin-bottom:15px;
+  box-shadow:0 10px 24px rgba(0,0,0,.5); position:relative;
+  background-image:repeating-linear-gradient(transparent 0 31px,rgba(48,85,122,.07) 31px 32px);
+}
+.f-t{ font-size:20px; font-weight:800; margin-bottom:5px; }
+.f-s{ font-size:13.5px; color:var(--muted); font-weight:600; line-height:1.65; }
+
+.carimbo{
+  display:inline-block; border:3px solid var(--bordo); color:var(--bordo);
+  border-radius:5px; padding:3px 12px; font-size:11px; font-weight:800;
+  text-transform:uppercase; letter-spacing:.11em; transform:rotate(-2deg); margin-bottom:11px;
+}
+.carimbo.feito{ border-color:var(--ok); color:var(--ok); }
+
+.casos{ display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:12px; }
+.cc{
+  background:var(--papel2); border:3px solid var(--linha); border-radius:9px;
+  padding:14px; cursor:pointer; transition:all .14s; text-align:left; font-family:inherit; position:relative;
+}
+.cc:hover{ border-color:var(--bordo); transform:translateY(-4px); box-shadow:0 7px 16px rgba(0,0,0,.3); }
+.cc.feito{ background:var(--ok-l); border-color:var(--ok); }
+.cc-n{ font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.1em; color:var(--bordo); }
+.cc.feito .cc-n{ color:var(--ok); }
+.cc-nome{ font-size:16.5px; font-weight:800; margin:3px 0 4px; }
+.cc-desc{ font-size:12.5px; color:var(--ink2); font-weight:600; line-height:1.5; }
+.cc-dif{ font-size:13px; color:var(--alerta); margin-top:7px; letter-spacing:1px; }
+.cc-ok{ position:absolute; top:9px; right:11px; font-size:17px; }
+
+.dep{ background:#fff; border:3px solid var(--linha); border-radius:11px; padding:13px 16px; margin:11px 0; }
+.dep-quem{ font-size:12px; font-weight:800; color:var(--bordo); text-transform:uppercase; letter-spacing:.07em; margin-bottom:4px; }
+.dep-txt{ font-size:15.5px; font-weight:700; line-height:1.6; }
+
+.aviso{
+  background:var(--alerta-l); border:3px dashed var(--alerta); border-radius:10px;
+  padding:12px 15px; font-size:13.5px; font-weight:700; color:#6b4210; line-height:1.65; margin:12px 0;
+}
+
+.hips{ display:flex; flex-direction:column; gap:8px; margin-top:9px; }
+.hip{
+  background:var(--papel2); border:3px solid var(--linha); border-radius:10px;
+  padding:11px 14px; font-size:14.5px; font-weight:700; color:var(--ink2); position:relative;
+}
+.hip.fora{ opacity:.48; background:var(--no-l); border-color:var(--no); text-decoration:line-through; }
+.hip.fora::after{
+  content:'FORA'; position:absolute; right:11px; top:50%; transform:translateY(-50%) rotate(-5deg);
+  font-size:10px; font-weight:800; color:var(--no); border:2px solid var(--no);
+  border-radius:4px; padding:1px 6px; background:#fff; text-decoration:none;
+}
+
+.pista{ background:var(--papel2); border:3px solid var(--linha); border-radius:10px; padding:13px 16px; margin-bottom:10px; }
+.pista.feita{ border-color:var(--tinta); background:var(--tinta-l); }
+.pista-n{
+  display:inline-block; background:var(--vinho); color:var(--ouro); border-radius:13px;
+  padding:2px 11px; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px;
+}
+.pista-n.perigo{ background:var(--alerta); color:#fff; }
+.pista-fonte{ font-size:12.5px; color:var(--muted); font-weight:700; margin-bottom:4px; }
+.pista-txt{ font-size:15px; font-weight:700; line-height:1.55; }
+
+.pq{ background:var(--vinho); color:var(--ouro); border-radius:9px; padding:9px 13px; font-size:13.5px; font-weight:800; margin:10px 0 8px; }
+.ops{ display:flex; flex-direction:column; gap:7px; }
+.op{
+  background:#fff; border:2.5px solid var(--linha); border-radius:9px; padding:10px 13px;
+  font-family:inherit; font-size:14px; font-weight:700; color:var(--ink2); cursor:pointer;
+  text-align:left; transition:all .12s;
+}
+.op:hover:not(:disabled){ background:var(--tinta-l); border-color:var(--tinta); }
+.op:disabled{ cursor:default; opacity:.6; }
+.op.certa{ background:var(--ok-l); border-color:var(--ok); color:var(--ok); opacity:1; }
+.op.errada{ background:var(--no-l); border-color:var(--no); color:var(--no); opacity:1; }
+
+.fb{ border-radius:9px; padding:11px 14px; margin-top:9px; font-size:13.5px; font-weight:700; display:none; line-height:1.65; }
+.fb.on{ display:block; animation:sobe .2s ease; }
+.fb-ok{ background:var(--ok-l); border:2.5px solid var(--ok); color:#1f5637; }
+.fb-no{ background:var(--no-l); border:2.5px solid var(--no); color:#78281b; }
+
+.btn{
+  font-family:inherit; font-size:14.5px; font-weight:800; padding:10px 20px; border-radius:9px;
+  border:3px solid var(--vinho); cursor:pointer; box-shadow:0 4px 0 var(--vinho); transition:all .1s;
+}
+.btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--vinho); }
+.b-ou{ background:var(--ouro); color:#3a2a06; }
+.b-br{ background:#fff; color:var(--ink); }
+.linha{ display:flex; gap:10px; flex-wrap:wrap; margin-top:13px; }
+
+.nota{
+  width:100%; border:2.5px solid var(--linha); border-radius:9px; padding:10px 13px;
+  font-family:inherit; font-size:14.5px; color:var(--ink); background:#fff;
+  resize:vertical; min-height:56px; outline:none; line-height:1.5;
+}
+.nota:focus{ border-color:var(--tinta); }
+.nota::placeholder{ color:#bdb4a4; font-style:italic; }
+.nota-lb{ font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); margin:11px 0 5px; }
+
+.prog{ height:10px; background:var(--linha); border-radius:8px; overflow:hidden; margin:8px 0 4px; }
+.prog i{ display:block; height:100%; background:var(--bordo); width:0; transition:width .5s ease; }
+.prog-lb{ font-size:12px; font-weight:700; color:var(--muted); }
+
+.conf-box{ background:var(--ouro-l); border:3px solid var(--ouro); border-radius:10px; padding:12px 15px; margin:12px 0; }
+.conf-lb{ font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:#6b4e12; margin-bottom:8px; }
+.conf-ops{ display:flex; gap:8px; flex-wrap:wrap; }
+.cf{
+  background:#fff; border:2.5px solid var(--linha); border-radius:18px; padding:7px 14px;
+  font-family:inherit; font-size:13px; font-weight:800; color:var(--ink2); cursor:pointer;
+}
+.cf.on{ background:var(--ouro); color:#3a2a06; border-color:#8a6a12; }
+
+.vers{ display:flex; flex-direction:column; gap:8px; }
+.ver{
+  background:var(--papel2); border:3px solid var(--linha); border-radius:10px; padding:12px 15px;
+  font-family:inherit; font-size:14.5px; font-weight:700; color:var(--ink2); cursor:pointer;
+  text-align:left; transition:all .13s;
+}
+.ver:hover:not(:disabled){ border-color:var(--ouro); transform:translateY(-2px); }
+.ver:disabled{ cursor:default; opacity:.55; }
+.ver.acertou{ background:var(--ok-l); border-color:var(--ok); opacity:1; }
+.ver.errou{ background:var(--no-l); border-color:var(--no); opacity:1; }
+
+.final{ border-radius:11px; padding:16px 18px; margin-top:13px; display:none; }
+.final.on{ display:block; animation:sobe .3s ease; }
+.final.bom{ background:var(--ok-l); border:3px solid var(--ok); }
+.final.ruim{ background:var(--no-l); border:3px solid var(--no); }
+.final-t{ font-size:17.5px; font-weight:800; margin-bottom:7px; }
+.final-x{ font-size:14px; font-weight:600; line-height:1.75; }
+.final.bom .final-t, .final.bom .final-x{ color:#1f5637; }
+.final.ruim .final-t, .final.ruim .final-x{ color:#78281b; }
+
+.licao{
+  background:var(--tinta-l); border:3px solid var(--tinta); border-radius:10px; padding:13px 16px;
+  margin-top:12px; font-size:13.5px; font-weight:700; color:#1d3c58; line-height:1.7;
+}
+.licao b{ color:var(--bordo); }
+.fimbox{
+  background:var(--papel2); border:3px solid var(--ouro); border-radius:11px; padding:16px 18px;
+  font-size:13.5px; font-weight:700; color:var(--ink2); line-height:1.8;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="cab">
+    <div class="cab-t">CASOS DIFÍCEIS</div>
+    <div class="cab-s">Arquivo de investigação social · volume 3</div>
+  </div>
+
+  <div class="topo">
+    <button class="nb" onclick="irMenu()">📁 Arquivo</button>
+    <div class="cont" id="cont">0 de 8 resolvidos</div>
+  </div>
+
+  <div class="tela on" id="t-menu">
+    <div class="ficha">
+      <div class="carimbo">Fáceis e difíceis</div>
+      <div class="f-t">Dois níveis no mesmo arquivo</div>
+      <div class="f-s" style="margin-bottom:11px">Os casos <b>fáceis</b> têm três pistas diretas e servem para aquecer. Os <b>difíceis</b> têm quatro pistas e armadilhas. Use o seletor abaixo para escolher o nível conforme o dia.</div>
+      <div class="aviso">
+        Nos casos difíceis, três coisas novas aparecem:<br><br>
+        <b>Pistas enganosas.</b> Algumas pistas parecem provar uma coisa e não provam nada. Elas vêm marcadas em laranja, mas isso não diz se são enganosas ou não: só que exigem cuidado extra.<br><br>
+        <b>Pistas que só funcionam juntas.</b> Em alguns casos, uma pista sozinha não conclui nada. Você precisa combinar duas.<br><br>
+        <b>Casos sem resposta.</b> Em pelo menos um caso aqui, a resposta certa é que não dá para concluir. Dizer "não sei" pode ser a melhor investigação.
+      </div>
+      <div class="conf-box" style="margin-top:14px">
+        <div class="conf-lb">Mostrar quais casos?</div>
+        <div class="conf-ops">
+          <button class="cf on" id="fTodos" onclick="filtrar('todos',this)">Todos, intercalados</button>
+          <button class="cf" onclick="filtrar('facil',this)">Só os fáceis ◆</button>
+          <button class="cf" onclick="filtrar('dificil',this)">Só os difíceis ◆◆◆</button>
+        </div>
+      </div>
+      <div class="casos" id="grade"></div>
+    </div>
+    <div class="ficha" id="fimArq" style="display:none">
+      <div class="carimbo feito">Arquivo encerrado</div>
+      <div class="f-t">O que você leva deste volume</div>
+      <div class="fimbox" id="listaLic"></div>
+    </div>
+  </div>
+
+  <div class="tela" id="t-caso">
+    <div class="ficha">
+      <div class="carimbo" id="cSelo">Caso</div>
+      <div class="f-t" id="cNome"></div>
+      <div class="f-s" id="cDif" style="color:var(--alerta);font-weight:800"></div>
+      <div class="f-s" id="cResumo" style="margin-top:6px"></div>
+      <div id="cDeps"></div>
+      <div class="aviso" id="cAviso"></div>
+      <div class="f-s" style="font-weight:800;color:var(--ink);margin-top:12px">As explicações possíveis</div>
+      <div class="hips" id="cHips"></div>
+    </div>
+
+    <div class="ficha">
+      <div class="f-t">Pistas</div>
+      <div class="prog"><i id="cProg"></i></div>
+      <div class="prog-lb" id="cProgLb"></div>
+      <div class="nota-lb">Caderno: anote o que você já descobriu</div>
+      <textarea class="nota" placeholder="Vá anotando aqui conforme investiga..."></textarea>
+    </div>
+    <div id="cPistas"></div>
+
+    <div class="ficha">
+      <div class="f-t">Veredito</div>
+      <div class="f-s" id="cSub"></div>
+      <div class="conf-box">
+        <div class="conf-lb">Antes de concluir: o quanto você tem certeza?</div>
+        <div class="conf-ops">
+          <button class="cf" onclick="marcarConf(this)">Certeza total</button>
+          <button class="cf" onclick="marcarConf(this)">Bem provável</button>
+          <button class="cf" onclick="marcarConf(this)">Só um palpite</button>
+        </div>
+      </div>
+      <div class="vers" id="cVers"></div>
+      <div class="final" id="cFinal"></div>
+      <div id="cRef" style="display:none"></div>
+      <div class="linha">
+        <button class="btn b-br" onclick="irMenu()">Voltar ao arquivo</button>
+        <button class="btn b-ou" id="btnProx" style="display:none" onclick="prox()">Próximo caso</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+const CASOS=[
+{
+ nome:'O Caderno Rasgado', dif:2,
+ desc:'Uma página do caderno apareceu rasgada. Quem rasgou?',
+ resumo:'Lia abriu o caderno de matemática e achou a página da tarefa rasgada ao meio. Ela tinha deixado a mochila na sala durante a educação física.',
+ deps:[{quem:'Lia, muito chateada', txt:'"Alguém mexeu na minha mochila e rasgou de propósito. A tarefa estava ali, e agora eu vou levar falta."'}],
+ aviso:'Uma das pistas aqui parece entregar o culpado e não entrega nada. Leia cada pista perguntando: isso PROVA o que parece provar?',
+ hips:[
+  {id:'a', t:'Foi Dandara, que tinha ficado na sala durante a educação física'},
+  {id:'b', t:'Foi Juca, que brigou com Lia na semana passada'},
+  {id:'c', t:'Foi alguém de outra turma que entrou na sala'},
+  {id:'d', t:'Ninguém rasgou de propósito: foi acidente'},
+  {id:'e', t:'Foi Lia, que rasgou sem perceber'}
+ ],
+ pistas:[
+  {perigo:true, fonte:'Dandara foi vista com as mãos sujas de tinta vermelha',
+   txt:'"Ela ficou na sala durante a educação física e estava com tinta vermelha nos dedos quando a turma voltou."',
+   perg:'Isso prova que Dandara mexeu na mochila?', ops:['Não: tinta nos dedos não tem nenhuma relação com rasgar papel','Sim, é a prova que faltava','Sim, ela estava sozinha na sala'],
+   c:0, el:null, fb:'Essa é uma pista enganosa. Tinta vermelha chama atenção e nos faz sentir que descobrimos algo, mas rasgar papel não suja a mão de tinta. Ela ficou na sala por outro motivo: estava terminando um cartaz.'},
+  {fonte:'A mochila de Lia', txt:'"Estava fechada com o zíper até o fim e nenhum outro material estava fora de lugar. Nem o estojo, nem o celular que estava no bolso da frente."',
+   perg:'O que isso elimina?', ops:['Que alguém mexeu na mochila, seja Dandara, Juca ou alguém de fora','Só que foi Dandara','Nada'],
+   c:0, el:'a', el2:'b', el3:'c', fb:'Ninguém mexeu na mochila: zíper fechado, nada fora de lugar e um celular intocado no bolso da frente. Três hipóteses caem de uma vez, inclusive as duas que a mágoa de Lia apontava.'},
+  {fonte:'A página rasgada, examinada de perto', txt:'"O rasgo não é reto: ele sai da margem perfurada, exatamente de onde se arranca uma folha. E a folha seguinte do caderno está faltando."',
+   perg:'O que o formato do rasgo indica?', ops:['Que alguém arrancou uma folha e levou metade da de trás junto','Que alguém rasgou com força','Que o caderno veio com defeito'],
+   c:0, el:'d', fb:'O rasgo começa na margem perfurada: é o padrão de quem arranca uma folha com pressa e leva parte da página seguinte. Não foi força, não foi defeito, e não foi exatamente acidente de ninguém de fora.'},
+  {fonte:'O caderno de rascunho de Lia', txt:'"Tem uma folha de matemática solta dentro dele, com a margem irregular. Lia confirma: arranquei uma folha para fazer rascunho ontem à noite, em casa."',
+   perg:'Quem rasgou a página?', ops:['Lia mesma, sem perceber, ao arrancar a folha de rascunho','Dandara','Ninguém, a folha sumiu'],
+   c:0, el:null, fb:'Ela mesma. Arrancou a folha em casa, levou metade da de trás junto e não percebeu. A tarefa rasgada estava dentro da própria mochila dela desde o começo.'}
+ ],
+ vers:[{t:'Foi Dandara',ok:false},{t:'Foi Juca',ok:false},{t:'Foi alguém de outra turma',ok:false},{t:'Foi acidente de alguém na sala',ok:false},{t:'Foi Lia mesma, sem perceber',ok:true}],
+ sol:{t:'Foi Lia, sem perceber!',
+  x:'Ela arrancou uma folha para rascunho em casa, na noite anterior, e levou metade da página de trás junto. Não houve invasão de mochila, não houve vingança e não houve culpado.<br><br>Repare como a investigação começou: ela já tinha a conclusão pronta ("alguém rasgou de propósito") antes de qualquer pista. E a tinta vermelha quase condenou uma inocente.'},
+ licao:'<b>Erro evitado:</b> aceitar uma pista chamativa como prova. Tinta vermelha nos dedos é impressionante e completamente irrelevante. Pergunte sempre: essa pista prova o que parece provar, ou só chama atenção?',
+ ref:['Por que a tinta vermelha pareceu tão convincente no começo?','O que Lia deve dizer a Dandara agora?']
+},
+{
+ nome:'O Boato', dif:3,
+ desc:'Alguém espalhou que Duda vai mudar de escola. Quem começou?',
+ resumo:'Na segunda-feira, metade da turma já comentava que Duda ia mudar de escola. Duda não vai mudar de escola e não falou isso para ninguém.',
+ deps:[{quem:'Duda', txt:'"Eu nunca disse isso. Alguém inventou e espalhou. E eu quero saber quem."'}],
+ aviso:'Atenção: duas pistas deste caso só concluem alguma coisa se você juntar as duas. Separadas, nenhuma resolve nada.',
+ hips:[
+  {id:'a', t:'Alguém inventou de propósito para prejudicar Duda'},
+  {id:'b', t:'Alguém entendeu errado algo que Duda disse'},
+  {id:'c', t:'A informação era verdadeira, mas sobre outra pessoa'},
+  {id:'d', t:'Um professor comentou e os alunos ouviram'},
+  {id:'e', t:'Duda disse e esqueceu'}
+ ],
+ pistas:[
+  {fonte:'Rastreando a origem', txt:'"Todos que comentaram dizem a mesma frase: ouvi falar que a Duda vai mudar de escola. Nenhum deles sabe de quem ouviu primeiro."',
+   perg:'O que isso mostra?', ops:['Que a informação circulou sem fonte, o que não aponta culpado ainda','Que todos inventaram juntos','Que Duda disse e esqueceu'],
+   c:0, el:null, fb:'Informação sem fonte identificável é típica de boato. Mas repare: isso ainda não prova intenção de ninguém. Nesta altura, nenhuma hipótese caiu.'},
+  {perigo:true, fonte:'A secretaria confirmou uma transferência', txt:'"Sim, temos uma transferência confirmada para dezembro. Uma aluna chamada Duda."',
+   perg:'Isso prova que a informação era sobre a Duda da turma?', ops:['Não: só prova que existe uma Duda sendo transferida','Sim, então Duda está mentindo','Sim, caso encerrado'],
+   c:0, el:null, fb:'Cuidado! A secretaria confirmou uma Duda, não A Duda. Essa pista é verdadeira e ainda assim não responde a pergunta. Guarde ela: sozinha não serve, mas vai servir junto com a próxima.'},
+  {fonte:'A lista completa de alunos da escola', txt:'"Existem duas alunas chamadas Duda: Duda Nascimento, do 6º ano, e Duda Ferreira, do 8º. A transferência é de Duda Nascimento."',
+   perg:'Juntando esta pista com a anterior, o que você conclui?', ops:['A informação era verdadeira, mas sobre a outra Duda','Que Duda Ferreira mentiu','Que alguém inventou'],
+   c:0, el:'a', el2:'e', fb:'Agora sim. Esta pista só funciona combinada com a anterior: existe uma transferência real, e ela é da outra Duda. Duas hipóteses caem de uma vez, inclusive a de má intenção.'},
+  {fonte:'A primeira pessoa a comentar foi localizada', txt:'"Foi Caio. Ele diz: eu ouvi a secretária falando no corredor que a Duda ia sair. Eu nem sabia que tinha duas."',
+   perg:'Caio agiu com má intenção?', ops:['Não: ele repetiu uma informação verdadeira sem saber que havia duas Dudas','Sim, ele inventou','Sim, ele queria prejudicar'],
+   c:0, el:'b', el2:'d', fb:'Caio ouviu certo e repetiu errado, sem perceber o detalhe que mudava tudo. Não houve invenção nem entendimento errado do que Duda disse: houve uma pessoa trocada por outra de mesmo nome.'}
+ ],
+ vers:[{t:'Alguém inventou de propósito',ok:false},{t:'Alguém entendeu errado o que Duda disse',ok:false},{t:'Era verdade, mas sobre outra pessoa',ok:true},{t:'Um professor comentou',ok:false},{t:'Duda disse e esqueceu',ok:false}],
+ sol:{t:'Era a outra Duda!',
+  x:'Existem duas alunas com o mesmo nome. A transferência é real, mas de Duda Nascimento, do 6º ano. Caio ouviu "a Duda vai sair" no corredor e repassou sem saber que havia duas.<br><br>Nenhuma das duas pistas resolvia o caso sozinha. A da secretaria parecia condenar Duda de mentirosa, e só a lista de alunos revelou o que ela realmente significava.'},
+ licao:'<b>Erro evitado:</b> concluir com uma pista quando faltava a outra. Uma informação verdadeira pode levar à conclusão totalmente errada se você não souber o resto. Antes de fechar o caso, pergunte: existe alguma informação que mudaria o sentido desta pista?',
+ ref:['Se você fosse Caio, o que faria agora?','Como um boato pode nascer sem ninguém mentir?']
+},
+{
+ nome:'O Amigo Que Ficou Calado', dif:3,
+ desc:'Téo foi zoado e o melhor amigo dele não falou nada.',
+ resumo:'No recreio, um grupo zoou o corte de cabelo de Téo. Caio, melhor amigo dele há anos, estava ali e ficou calado. Depois, Téo viu Caio rindo.',
+ deps:[{quem:'Téo', txt:'"Ele é meu melhor amigo e não falou nada. E depois estava rindo. Eu não esperava isso dele."'}],
+ aviso:'Uma das pistas vai parecer confirmar a traição. Resista: ela precisa ser checada junto com o contexto.',
+ hips:[
+  {id:'a', t:'Caio concordava com a zoação'},
+  {id:'b', t:'Caio tinha medo do grupo que zoou'},
+  {id:'c', t:'Caio não percebeu o que estava acontecendo'},
+  {id:'d', t:'Caio achou que Téo não tinha se incomodado'},
+  {id:'e', t:'Caio não gosta mais de Téo'}
+ ],
+ pistas:[
+  {perigo:true, fonte:'Téo viu Caio rindo logo depois', txt:'"Eu olhei para ele e ele estava rindo. Rindo mesmo, com o celular na mão."',
+   perg:'O riso prova que ele achou graça da zoação?', ops:['Não: ele estava com o celular na mão, podia estar rindo de outra coisa','Sim, ele riu da zoação','Sim, ele não se importou'],
+   c:0, el:null, fb:'O detalhe que muda tudo está na própria frase de Téo: "com o celular na mão". Riso ao lado de um acontecimento não significa riso daquele acontecimento. Essa pista não condena ninguém.'},
+  {fonte:'A posição de Caio no pátio', txt:'"Caio estava de costas para o grupo, a uns seis metros, sentado no muro. E usava fone de ouvido, os dois lados."',
+   perg:'Juntando com a pista anterior, o que você conclui?', ops:['Que Caio provavelmente não ouviu nada e ria de algo no celular','Que ele fingiu não ouvir','Que ele estava esperando para rir'],
+   c:0, el:'a', el2:'b', fb:'De costas, a seis metros, com os dois fones. Combinado com o celular na mão, o quadro fica claro: ele não estava acompanhando a cena. Duas hipóteses caem, inclusive a de medo, que pressupõe que ele soubesse.'},
+  {fonte:'O celular de Caio', txt:'"No horário exato do recreio, ele estava assistindo vídeos de gatos. Tem o histórico."',
+   perg:'O que essa pista confirma?', ops:['Que o riso era dos vídeos e ele estava desligado do que acontecia em volta','Que ele mentiu','Que ele estava distraído de propósito'],
+   c:0, el:'c', fb:'Confirmado: ele ria dos vídeos. Repare que isso elimina também a hipótese de que ele "não percebeu" como falha de atenção dele: ele literalmente não tinha como perceber, de costas e com fone.'},
+  {fonte:'Caio, quando soube', txt:'"QUÊ? Zoaram o Téo e eu não vi? Por que ele não me contou? Eu teria ido falar com eles na hora."',
+   perg:'O que a reação dele elimina?', ops:['Que ele não gosta mais de Téo e que achou que Téo não se incomodou','Que ele estava com medo','Nada'],
+   c:0, el:'d', el2:'e', fb:'A reação é de quem não sabia e se incomodou ao saber. Caio não avaliou nada sobre o incômodo de Téo, porque não teve acesso à cena.'}
+ ],
+ vers:[{t:'Caio concordava com a zoação',ok:false},{t:'Caio tinha medo do grupo',ok:false},{t:'Caio não tinha como perceber',ok:true},{t:'Caio achou que Téo não se incomodou',ok:false},{t:'Caio não gosta mais de Téo',ok:false}],
+ sol:{t:'Ele não viu nada!',
+  x:'Caio estava de costas, a seis metros, com os dois fones, assistindo vídeos no celular. O riso que Téo interpretou como deboche era dos vídeos.<br><br>Téo passou dias magoado com uma traição que não existiu. E a pista que mais pesou contra Caio, o riso, era a mais vazia de todas.'},
+ licao:'<b>Erro evitado:</b> ligar duas coisas só porque aconteceram juntas. Ele riu perto de uma zoação, logo riu da zoação. Esse salto é quase automático e quase sempre errado. Antes de concluir, procure: essa pessoa tinha como saber do que estava acontecendo?',
+ ref:['O que Téo poderia ter feito no mesmo dia para não passar a semana magoado?','Já aconteceu de você interpretar um riso que não era sobre você?']
+},
+{
+ nome:'O Lanche Que Sumiu', dif:4,
+ desc:'Este caso não tem resposta. Descubra por quê.',
+ resumo:'O lanche de Bel desapareceu da geladeira da sala. Dois colegas tiveram acesso à geladeira no horário possível.',
+ deps:[{quem:'Bel', txt:'"Era meu bolo de cenoura. Eu quero saber quem pegou, e quero que a pessoa assuma."'}],
+ aviso:'Caso especial. Leia as pistas com muito cuidado e preste atenção se elas realmente distinguem um suspeito do outro. Uma das opções de veredito pode ser a correta.',
+ hips:[
+  {id:'a', t:'Foi Léo, que estava perto da geladeira'},
+  {id:'b', t:'Foi Nina, que também estava perto da geladeira'},
+  {id:'c', t:'Foi alguém de outra turma'},
+  {id:'d', t:'O lanche nunca foi colocado na geladeira'},
+  {id:'e', t:'As pistas não permitem concluir quem foi'}
+ ],
+ pistas:[
+  {fonte:'A porta da sala', txt:'"Ficou trancada das 9h às 10h30, e a chave está só com a professora. O lanche estava lá às 9h e sumiu até as 10h30."',
+   perg:'O que isso elimina?', ops:['Que foi alguém de outra turma','Que foi Léo','Que o lanche nunca foi guardado'],
+   c:0, el:'c', fb:'Sala trancada e chave só com a professora: ninguém de fora entrou. Até aqui, bom progresso.'},
+  {fonte:'Duas colegas confirmam', txt:'"A gente viu a Bel guardando o bolo na geladeira às 9h em ponto. Era um pote rosa."',
+   perg:'O que isso elimina?', ops:['Que o lanche nunca foi colocado na geladeira','Que foi Nina','Nada'],
+   c:0, el:'d', fb:'Duas testemunhas independentes confirmam que o lanche estava lá. Sobraram dois suspeitos: Léo e Nina. E agora o caso começa a travar.'},
+  {fonte:'O que se sabe sobre Léo e Nina', txt:'"Os dois abriram a geladeira nesse intervalo, os dois estavam sozinhos na sala em algum momento, nenhum dos dois tem testemunha, e nenhum dos dois foi visto comendo nada."',
+   perg:'Essa pista distingue um do outro?', ops:['Não: tudo o que vale para um vale igualmente para o outro','Sim, aponta para Léo','Sim, aponta para Nina'],
+   c:0, el:null, fb:'Essa é a pista mais importante do caso, e ela não aponta para ninguém. Tudo que existe contra Léo existe igualmente contra Nina. Nenhuma informação os separa.'},
+  {fonte:'O pote rosa foi encontrado', txt:'"Vazio, na lixeira da sala. Sem digitais identificáveis, sem nada que ligue a nenhum dos dois."',
+   perg:'O que o pote acrescenta?', ops:['Nada que distinga os dois suspeitos','Que foi Léo','Que foi Nina'],
+   c:0, el:null, fb:'O pote confirma que o lanche foi comido na sala, e não acrescenta nada sobre quem. Chegamos ao fim das pistas com dois suspeitos empatados.'}
+ ],
+ vers:[{t:'Foi Léo',ok:false},{t:'Foi Nina',ok:false},{t:'Foi alguém de outra turma',ok:false},{t:'O lanche nunca foi guardado',ok:false},{t:'As pistas não permitem concluir',ok:true}],
+ sol:{t:'Não dá para concluir!',
+  x:'Esse caso não tem solução com as informações disponíveis. Léo e Nina estão em situação exatamente igual: mesmo acesso, mesmo horário, nenhuma testemunha, nenhuma evidência física.<br><br>Escolher um dos dois aqui não seria investigação, seria sorteio. E um sorteio acusaria um inocente com 50% de chance.<br><br>O que um bom detetive faz: diz claramente que não dá para saber, e aponta o que faltaria. Neste caso, uma testemunha ou uma câmera resolveriam.'},
+ licao:'<b>Erro evitado:</b> escolher um culpado só porque a pergunta foi feita. Algumas situações realmente não têm resposta com o que se sabe, e insistir em responder cria uma injustiça. "Não sei ainda" é uma conclusão legítima, não um fracasso. E quando o assunto é gente, acusar sem prova machuca de verdade.',
+ ref:['Como você se sentiria se fosse acusada num caso assim, sem prova nenhuma?','O que Bel pode fazer agora, sem acusar ninguém?']
+},
+{
+ nome:'A Prova Que Ninguém Sabia', dif:4,
+ desc:'A professora avisou. Metade da turma jura que não.',
+ resumo:'A prova de geografia foi na quinta. Metade da turma fez sem problema e a outra metade disse que não sabia que tinha prova.',
+ deps:[
+  {quem:'A professora', txt:'"Eu avisei. Avisei na aula, em voz alta, com uma semana de antecedência. Metade da turma fez a prova tranquilamente."'},
+  {quem:'Os alunos que não sabiam', txt:'"Ela não avisou. A gente jura que nunca ouviu falar de prova nenhuma."'}
+ ],
+ aviso:'Os dois lados têm certeza e os dois lados têm gente confirmando. Procure o que separa um grupo do outro.',
+ hips:[
+  {id:'a', t:'A professora não avisou e está confundindo com outra turma'},
+  {id:'b', t:'Os alunos ouviram e esqueceram'},
+  {id:'c', t:'O aviso foi dado num momento em que parte da turma não estava presente'},
+  {id:'d', t:'Os alunos que fizeram a prova sabiam por outro caminho'},
+  {id:'e', t:'Alguns alunos esconderam o aviso dos outros'}
+ ],
+ pistas:[
+  {fonte:'A lista de quem não sabia', txt:'"São onze alunos. E todos os onze têm uma coisa em comum: fazem parte do coral da escola."',
+   perg:'O que esse padrão sugere?', ops:['Que o grupo que não soube estava junto em outro lugar em algum momento','Que o coral combinou de não estudar','Que a professora não gosta do coral'],
+   c:0, el:null, fb:'Quando todos os que não souberam compartilham uma característica, isso nunca é coincidência. O padrão aponta para um momento em que esse grupo estava ausente da sala.'},
+  {fonte:'A agenda do coral', txt:'"Na quinta anterior, das 10h às 11h, o coral todo estava no ensaio geral para a apresentação de Natal."',
+   perg:'Juntando com a pista anterior, o que você conclui?', ops:['Que o aviso provavelmente foi dado durante esse ensaio','Que o coral matou aula','Que a professora mentiu'],
+   c:0, el:'a', el2:'e', fb:'Esta pista só vale junto com a anterior. O grupo inteiro que não soube estava fora da sala exatamente numa aula de geografia. Duas hipóteses caem: a professora não mentiu e ninguém esconde nada.'},
+  {fonte:'O diário de classe da professora', txt:'"Aula de quinta, 10h20: avisei sobre a prova de geografia da próxima quinta. Está anotado."',
+   perg:'O que isso confirma?', ops:['Que o aviso foi real e aconteceu durante o ensaio do coral','Que os alunos mentiram','Que a prova foi adiada'],
+   c:0, el:'b', fb:'Confirmado: o aviso existiu, foi às 10h20, no meio do ensaio do coral. Ninguém esqueceu nada porque ninguém ouviu nada.'},
+  {perigo:true, fonte:'Um dos alunos do coral disse', txt:'"Mas eu vi gente comentando sobre prova no corredor! Então dava para a gente saber."',
+   perg:'Isso significa que o grupo do coral podia ter sabido?', ops:['Essa é uma pista sobre o que poderia ter sido, não sobre o que a professora fez','Sim, então a culpa é deles','Sim, eles ignoraram de propósito'],
+   c:0, el:'d', fb:'Cuidado com essa. Ela mistura duas coisas: se o aviso chegou ao grupo (não chegou) e se eles poderiam ter descoberto por fora (talvez). A segunda não muda a resposta do caso, só sugere o que fazer no futuro.'}
+ ],
+ vers:[{t:'A professora não avisou',ok:false},{t:'Os alunos esqueceram',ok:false},{t:'O aviso foi dado quando o coral estava ausente',ok:true},{t:'Os outros sabiam por outro caminho',ok:false},{t:'Alguns esconderam o aviso',ok:false}],
+ sol:{t:'O aviso caiu no vão!',
+  x:'A professora avisou na quinta, às 10h20, exatamente quando os onze alunos do coral estavam no ensaio geral de Natal. Ninguém mentiu, ninguém esqueceu e ninguém esconder nada.<br><br>O que parecia uma turma dividida entre honestos e mentirosos era só um aviso dado num horário em que parte da sala estava em outro lugar.'},
+ licao:'<b>Erro evitado:</b> achar que "todo mundo sabia" significa todo mundo. Quando metade de um grupo tem uma versão e metade tem outra, procure o que separa os dois grupos: um ensaio, um atraso, uma falta, uma aula de reforço. A divisão quase sempre tem causa prática.',
+ ref:['Como a turma pode evitar que isso aconteça de novo?','O que você faz quando percebe que faltou numa aula importante?']
+},
+{
+ nome:'O Elogio Que Magoou', dif:4,
+ desc:'Era um elogio sincero. E ainda assim machucou.',
+ resumo:'Nina olhou a foto nova de perfil de Bia e disse, animada e sorrindo: "nossa, você ficou TÃO bem nessa foto!". Bia agradeceu e ficou calada o resto do dia.',
+ deps:[
+  {quem:'Nina, confusa', txt:'"Eu elogiei! Falei que ela ficou linda! Por que ela ficou estranha depois?"'},
+  {quem:'Bia, para outra amiga', txt:'"Ela disse que eu ficou TÃO bem NESSA foto. Pois é."'}
+ ],
+ aviso:'O caso mais sutil até aqui. O elogio era verdadeiro e Nina não quis magoar. Procure o que a frase dela diz sem dizer.',
+ hips:[
+  {id:'a', t:'Nina foi irônica e Bia percebeu'},
+  {id:'b', t:'Bia está sensível demais e inventou mágoa'},
+  {id:'c', t:'A frase, sem querer, deu a entender que nas outras fotos ela não fica bem'},
+  {id:'d', t:'Bia achou que Nina estava com inveja'},
+  {id:'e', t:'Bia nem ouviu o elogio e ficou calada por outro motivo'}
+ ],
+ pistas:[
+  {fonte:'O tom de Nina, confirmado por quem estava perto', txt:'"Ela falou animada, sorrindo, com voz alta. Nada de tom irônico, nada de sorrisinho de canto."',
+   perg:'O que isso elimina?', ops:['A ironia: o tom e as pistas não indicam nada escondido','A sensibilidade de Bia','Nada'],
+   c:0, el:'a', fb:'Sem ironia. O elogio era sincero de verdade, e isso torna o caso mais interessante: a mágoa aconteceu mesmo sem má intenção nenhuma.'},
+  {fonte:'A frase exata, palavra por palavra', txt:'"Nossa, você ficou TÃO bem NESSA foto. Bia repetiu justamente essas duas palavras quando contou para a amiga."',
+   perg:'Por que Bia destacou essas duas palavras?', ops:['Porque "tão" e "nessa" sugerem comparação com as outras fotos dela','Porque ela gostou delas','Porque Nina falou alto'],
+   c:0, el:null, fb:'Aqui está o coração do caso. "TÃO bem NESSA" carrega uma comparação que ninguém disse em voz alta: se nesta ficou tão bem, nas outras não ficou. Bia repetiu exatamente as palavras que a machucaram.'},
+  {fonte:'O que aconteceu meia hora antes', txt:'"Bia tinha acabado de contar para o grupo que estava insegura com as fotos dela e pensando em apagar várias do perfil."',
+   perg:'Como isso se combina com a frase?', ops:['Ela estava justamente insegura sobre as outras fotos, e a frase tocou nesse ponto','Isso não tem relação','Isso prova que ela é sensível demais'],
+   c:0, el:'b', el2:'e', fb:'Duas pistas se somando: a frase trazia uma comparação implícita, e Bia estava insegura exatamente sobre o que a comparação sugeria. Ela ouviu o elogio sim, e ele acertou onde doía.'},
+  {fonte:'Bia, quando perguntada diretamente', txt:'"Eu sei que ela não quis me magoar. Ela é minha amiga. Só que eu fiquei pensando no que ela acha das minhas outras fotos."',
+   perg:'O que a própria Bia elimina?', ops:['A inveja: ela sabe que Nina não quis magoar','A comparação implícita','Nada'],
+   c:0, el:'d', fb:'Ela mesma descarta a má intenção. O problema não estava na intenção de Nina, estava no que a frase deixou implícito sem ninguém planejar.'}
+ ],
+ vers:[{t:'Nina foi irônica',ok:false},{t:'Bia é sensível demais',ok:false},{t:'A frase sugeriu, sem querer, que nas outras fotos ela não fica bem',ok:true},{t:'Bia achou que era inveja',ok:false},{t:'Bia não ouviu o elogio',ok:false}],
+ sol:{t:'A mágoa estava no implícito!',
+  x:'O elogio era sincero. Mas "você ficou TÃO bem NESSA foto" diz, sem dizer, que nas outras não ficou tão bem. E Bia estava insegura justamente sobre as outras fotos.<br><br>Ninguém errou de propósito. Nina não escolheu aquelas palavras para machucar e Bia não inventou a mágoa.<br><br>Um elogio sem o implícito seria: "nossa, que foto linda!" ou "você está sempre bonita, e nessa também".'},
+ licao:'<b>Erro evitado:</b> achar que, se a intenção era boa, não houve dano. Frases carregam coisas que ninguém planejou dizer: "até que ficou bom", "você está mais magra", "nessa você ficou bem". Nos dois lados há aprendizado: quem fala pode checar o implícito, e quem ouve pode perguntar em vez de remoer.',
+ ref:['Como Bia poderia ter respondido na hora, em vez de ficar calada?','Pense em um elogio que já te deixou com uma sensação estranha. O que ele dizia sem dizer?']
+},
+{
+ nome:'O Segredo Vazado', dif:5,
+ desc:'Contaram um segredo. Mas alguém sabia que era segredo?',
+ resumo:'Rita contou a três amigas que vai se mudar de cidade no ano que vem. Uma semana depois, a turma toda sabia. Rita está arrasada.',
+ deps:[{quem:'Rita', txt:'"Eu contei para três pessoas e agora a escola toda sabe. Uma delas me traiu."'}],
+ aviso:'Dois níveis neste caso. Primeiro descubra o que aconteceu. Depois, decida o que Rita deve fazer, porque a resposta óbvia pode não ser a melhor.',
+ hips:[
+  {id:'a', t:'Uma das três contou de propósito, para espalhar'},
+  {id:'b', t:'Uma das três contou sem saber que era segredo'},
+  {id:'c', t:'Nenhuma das três contou: a informação veio de outra fonte'},
+  {id:'d', t:'Rita contou para mais gente e esqueceu'},
+  {id:'e', t:'As três combinaram de contar'}
+ ],
+ pistas:[
+  {fonte:'A conversa original, reconstruída', txt:'"Rita contou no intervalo, para as três juntas. Em nenhum momento ela disse que era segredo, nem pediu para não contarem. Todas as três confirmam isso, e Rita também."',
+   perg:'O que essa pista muda no caso?', ops:['Muda o centro da investigação: o pedido de sigilo nunca existiu','Prova que uma delas traiu','Prova que Rita esqueceu'],
+   c:0, el:null, fb:'Pista decisiva, e ela não elimina ninguém ainda. O que ela faz é maior: desmonta a premissa do caso. Não houve quebra de segredo porque nunca foi dito que era segredo.'},
+  {perigo:true, fonte:'A primeira a comentar foi identificada', txt:'"Foi Manu, uma das três. Ela comentou no grupo do time: gente, vou sentir falta da Rita no ano que vem."',
+   perg:'Isso prova que Manu traiu Rita?', ops:['Não: ela comentou com tristeza, não para espalhar, e não sabia que era sigiloso','Sim, foi ela','Sim, e de propósito'],
+   c:0, el:'a', el2:'e', fb:'Cuidado com a armadilha. Sim, foi Manu. Mas o conteúdo da mensagem é de saudade, não de fofoca. E sem pedido de sigilo, ela não tinha como saber que não podia falar. Duas hipóteses caem, inclusive a de combinação entre as três.'},
+  {fonte:'As outras duas amigas', txt:'"Nenhuma delas comentou com ninguém. E Rita confirma que só contou para essas três."',
+   perg:'O que isso elimina?', ops:['Que veio de outra fonte e que Rita contou para mais gente','Que Manu contou','Nada'],
+   c:0, el:'c', el2:'d', fb:'Fica confirmado o caminho: Rita contou às três, Manu comentou no grupo do time, e dali espalhou. Sem outra fonte e sem esquecimento de Rita.'},
+  {fonte:'Manu, ao saber que Rita ficou mal', txt:'"Eu não sabia que era segredo! Eu jamais teria falado. Eu só estava triste de perder ela e falei no grupo sem pensar."',
+   perg:'Sabendo tudo isso, o que Rita deve fazer?', ops:['Dizer a Manu que ficou mal e combinar com ela como será daqui pra frente','Cortar Manu da vida dela','Não falar nada e guardar a mágoa'],
+   c:0, el:'b', fb:'Esta é a segunda camada do caso. Manu agiu sem saber, então punição não cabe. Mas a mágoa de Rita é real e precisa ser dita. A saída é a conversa: nomear o que doeu e combinar o que vale daqui pra frente.'}
+ ],
+ vers:[{t:'Uma delas contou de propósito',ok:false},{t:'Contaram sem saber que era segredo',ok:true},{t:'Veio de outra fonte',ok:false},{t:'Rita contou para mais gente',ok:false},{t:'As três combinaram',ok:false}],
+ sol:{t:'O segredo nunca foi pedido!',
+  x:'Rita contou às três amigas sem nunca dizer que era segredo. Manu, triste, comentou no grupo do time que ia sentir falta dela, e dali a informação se espalhou.<br><br>Houve dano sem culpa: a mágoa de Rita é real e a inocência de Manu também. As duas coisas ao mesmo tempo.<br><br>E tem a segunda parte: o que fazer agora. Cortar Manu seria punir alguém que não teve como saber. Engolir calada deixaria a mágoa crescer. A saída é dizer o que doeu e combinar o que é segredo daqui pra frente.'},
+ licao:'<b>Erro evitado:</b> supor que o outro sabe o que está na sua cabeça. "Era obviamente segredo" é óbvio para quem contou, não para quem ouviu. Se uma informação não pode circular, isso precisa ser dito em voz alta. E quando alguém te magoa sem querer, existe caminho entre cortar a pessoa e engolir calado: conversar.',
+ ref:['Como Rita pode começar essa conversa com Manu?','Qual a diferença entre contar algo e pedir para não contarem?']
+},
+{
+ nome:'A Pista Que Mentia', dif:5,
+ desc:'O caso mais difícil. Uma das pistas é falsa.',
+ resumo:'O projeto do grupo foi entregue sem a parte de conclusão, e o grupo perdeu nota. Quatro pessoas participaram e cada uma tem uma versão.',
+ deps:[{quem:'A professora', txt:'"O arquivo chegou sem conclusão. Quero saber o que aconteceu, e quero que o grupo me conte."'}],
+ aviso:'Atenção máxima: neste caso, uma das informações que você vai receber é falsa. Duas pistas não podem ser verdade ao mesmo tempo. Encontre a contradição.',
+ hips:[
+  {id:'a', t:'Léa não escreveu a conclusão que ficou com ela'},
+  {id:'b', t:'Téo apagou a conclusão por acidente ao editar'},
+  {id:'c', t:'A conclusão foi escrita mas não foi salva no arquivo final'},
+  {id:'d', t:'Ninguém ficou responsável pela conclusão'},
+  {id:'e', t:'Bia entregou a versão errada do arquivo'}
+ ],
+ pistas:[
+  {fonte:'A divisão de tarefas, no grupo do WhatsApp', txt:'"Está escrito e confirmado por todos: introdução com Téo, desenvolvimento com Bia, conclusão com Léa, revisão e entrega com Caio."',
+   perg:'O que isso elimina?', ops:['Que ninguém ficou responsável pela conclusão','Que Léa não escreveu','Nada'],
+   c:0, el:'d', fb:'A tarefa existia e tinha dona: Léa. Diferente de outros casos, aqui a organização foi feita. O problema está em outro lugar.'},
+  {perigo:true, fonte:'Léa afirma', txt:'"Eu escrevi a conclusão e colei no documento na terça à noite, umas 22h. Eu vi lá escrito."',
+   perg:'Essa afirmação está provada?', ops:['Não: é só a palavra dela, ainda sem confirmação','Sim, ela é confiável','Sim, então foi Téo'],
+   c:0, el:null, fb:'Guarde essa afirmação com cuidado: data, hora e ação específicas. Afirmação não é prova, e esta vai ser confrontada com outra pista. Nada foi eliminado ainda.'},
+  {fonte:'O histórico de edições do documento', txt:'"O documento registra cada alteração. Na terça não houve nenhuma edição, de ninguém. A última edição foi na segunda, às 19h, por Bia, e a seguinte na quarta, às 7h, por Caio."',
+   perg:'O que esse histórico revela sobre a fala de Léa?', ops:['Que a afirmação de Léa não pode ser verdadeira: não houve edição na terça','Que o histórico está errado','Que Caio apagou'],
+   c:0, el:'b', el2:'e', fb:'Aqui está a contradição. Léa disse que colou a conclusão na terça às 22h, e o histórico mostra que ninguém editou nada na terça. As duas coisas não podem ser verdade. Isso também elimina Téo e Bia: nenhum dos dois editou depois da hora alegada.'},
+  {fonte:'Léa, confrontada com o histórico', txt:'"...é que eu escrevi no caderno. Eu ia passar para o documento e achei que já tinha passado. Eu juro que eu pensei que tinha colado."',
+   perg:'O que aconteceu de verdade?', ops:['Léa escreveu, mas nunca passou para o arquivo, e acreditou que tinha passado','Léa mentiu de propósito para enganar o grupo','Caio apagou e culpou Léa'],
+   c:0, el:'a', fb:'Esse é o fecho fino do caso: Léa não mentiu por maldade, ela acreditava na própria versão. Escreveu no caderno, pretendia copiar e guardou na memória como tarefa cumprida. A conclusão existiu, só nunca chegou ao arquivo.'}
+ ],
+ vers:[{t:'Léa não escreveu a conclusão',ok:false},{t:'Téo apagou por acidente',ok:false},{t:'Foi escrita mas nunca salva no arquivo',ok:true},{t:'Ninguém ficou responsável',ok:false},{t:'Bia entregou a versão errada',ok:false}],
+ sol:{t:'Escrita no caderno, nunca no arquivo!',
+  x:'Léa escreveu a conclusão à mão, pretendia copiar para o documento e guardou na cabeça como se já tivesse feito. Quando afirmou "eu colei na terça às 22h", ela acreditava nisso.<br><br>A contradição entre a fala dela e o histórico de edições foi o que abriu o caso. Uma das duas informações tinha que ser falsa, e o histórico não tem motivo para errar.<br><br>Repare que ela não mentiu no sentido comum: ela estava convencida da própria versão. Isso é mais comum do que mentira de verdade.'},
+ licao:'<b>Erro evitado:</b> tratar toda afirmação como pista. Pista é o que se pode verificar; afirmação é o que alguém diz. Quando duas informações não podem ser verdade ao mesmo tempo, uma é falsa, e a mais confiável é a que não depende da memória de ninguém. E lembre: quem se engana sobre o que fez não está necessariamente mentindo.',
+ ref:['Qual a diferença entre mentir e acreditar numa coisa errada sobre si mesmo?','O que o grupo deveria ter feito na terça para pegar o erro antes da entrega?']
+},
+{
+ nome:'O Guarda-Chuva', dif:1,
+ desc:'Ficou um guarda-chuva na sala. De quem é?',
+ resumo:'No fim da aula apareceu um guarda-chuva vermelho encostado na parede. Quatro pessoas poderiam ter deixado.',
+ deps:[{quem:'A professora', txt:'"Alguém esqueceu um guarda-chuva vermelho. Vamos descobrir de quem é para devolver."'}],
+ aviso:'Caso tranquilo para aquecer. Três pistas, uma de cada vez.',
+ hips:[
+  {id:'a', t:'É de Bia'},{id:'b', t:'É de Caio'},{id:'c', t:'É de Nina'},{id:'d', t:'É de Téo'}
+ ],
+ pistas:[
+  {fonte:'A janela da sala', txt:'"Não choveu hoje. Choveu ontem à tarde, bem forte, no horário da saída."',
+   perg:'O que isso indica?', ops:['Que o guarda-chuva foi esquecido ontem, não hoje','Que choveu hoje de manhã','Nada'],
+   c:0, el:null, fb:'O guarda-chuva está ali desde ontem. Isso muda quem precisamos investigar: quem estava na sala ontem, e não hoje.'},
+  {fonte:'A lista de presença de ontem', txt:'"Caio e Nina faltaram ontem. Bia e Téo estavam presentes."',
+   perg:'O que essa pista elimina?', ops:['Caio e Nina, que não estavam na escola ontem','Só Caio','Bia e Téo'],
+   c:0, el:'b', el2:'c', fb:'Quem não estava na escola não poderia ter esquecido nada lá. Sobraram dois.'},
+  {fonte:'Téo foi perguntado', txt:'"O meu guarda-chuva é azul e está aqui na minha mochila, olha."',
+   perg:'De quem é o guarda-chuva?', ops:['De Bia','De Téo','Não dá para saber'],
+   c:0, el:'d', fb:'Téo mostrou o dele, azul e em mãos. Sobrou Bia, e ela confirmou: tinha esquecido e nem percebeu.'}
+ ],
+ vers:[{t:'É de Bia',ok:true},{t:'É de Caio',ok:false},{t:'É de Nina',ok:false},{t:'É de Téo',ok:false}],
+ sol:{t:'Era de Bia!',
+  x:'Ela levou o guarda-chuva ontem por causa da chuva da saída, encostou na parede e esqueceu. Nem tinha percebido a falta.<br><br>Repare o caminho: primeiro descobrimos QUANDO aconteceu, e só depois quem estava lá naquele momento.'},
+ licao:'<b>Erro evitado:</b> procurar quem antes de saber quando. Descobrir o momento do que aconteceu elimina metade dos suspeitos de uma vez e economiza um monte de investigação.',
+ ref:['Qual pista foi mais útil: a da chuva ou a da lista de presença?','Por que descobrir o dia ajudou tanto?']
+},
+{
+ nome:'As Mochilas Iguais', dif:1,
+ desc:'A mochila de Léo sumiu e apareceu outra no lugar.',
+ resumo:'Léo foi pegar a mochila e encontrou uma igual, mas com os materiais de outra pessoa dentro.',
+ deps:[{quem:'Léo', txt:'"Alguém levou a minha e deixou essa aqui. Será que foi de propósito?"'}],
+ aviso:'Antes de pensar em má intenção, procure a explicação mais simples.',
+ hips:[
+  {id:'a', t:'Alguém trocou de propósito, de brincadeira'},
+  {id:'b', t:'Alguém pegou a mochila errada sem perceber'},
+  {id:'c', t:'A mochila de Léo foi levada por engano para a sala ao lado'},
+  {id:'d', t:'Léo esqueceu a mochila dele em casa'}
+ ],
+ pistas:[
+  {fonte:'A mochila que ficou', txt:'"É do mesmo modelo e da mesma cor da de Léo. Dentro tem o caderno de uma aluna chamada Dandara, da mesma turma."',
+   perg:'O que isso mostra?', ops:['Que existe outra mochila idêntica na turma','Que Dandara roubou','Que Léo errou de sala'],
+   c:0, el:'d', fb:'Duas mochilas idênticas na mesma turma. Isso já explica como uma troca poderia acontecer sem ninguém querer. E prova que Léo trouxe a dele, sim.'},
+  {fonte:'Dandara foi procurada', txt:'"Ela já estava em casa e mandou foto: tinha pegado a mochila de Léo sem perceber e só descobriu ao abrir."',
+   perg:'O que isso elimina?', ops:['A troca de propósito e a ida para outra sala','Só a brincadeira','Nada'],
+   c:0, el:'a', el2:'c', fb:'Ela mesma avisou assim que percebeu, o que não é comportamento de quem fez de propósito. E a mochila nunca saiu da turma.'},
+  {fonte:'Como aconteceu', txt:'"As duas mochilas estavam penduradas lado a lado no mesmo gancho, e a turma saiu toda junta no sinal."',
+   perg:'O que explica a troca?', ops:['Mochilas idênticas, lado a lado, com todos saindo ao mesmo tempo','Má intenção de Dandara','Descuido de Léo'],
+   c:0, el:'b', fb:'Confirmado: foi engano puro, nas condições perfeitas para acontecer. E repare que não houve descuido culpável de ninguém.'}
+ ],
+ vers:[{t:'Alguém trocou de propósito',ok:false},{t:'Foi engano, pegou a errada sem perceber',ok:true},{t:'Foi levada para outra sala',ok:false},{t:'Léo esqueceu em casa',ok:false}],
+ sol:{t:'Foi troca por engano!',
+  x:'Duas mochilas idênticas, penduradas lado a lado, e a turma saindo toda junta. Dandara pegou a errada e avisou assim que viu.<br><br>A primeira pergunta de Léo foi "será que foi de propósito?". A resposta estava na coisa mais simples: as mochilas eram iguais.'},
+ licao:'<b>Erro evitado:</b> começar pela má intenção. Quando algo dá errado, a explicação mais chata e mais simples costuma ser a verdadeira: as coisas eram parecidas, estavam juntas e todo mundo tinha pressa.',
+ ref:['O que as duas poderiam fazer para isso não repetir?','Por que a ideia de "de propósito" vem tão rápido na cabeça?']
+},
+{
+ nome:'O Último Pedaço', dif:1,
+ desc:'O último pedaço de bolo sumiu da geladeira.',
+ resumo:'Clara tinha guardado o último pedaço de bolo para depois da escola. Quando chegou, não estava mais lá.',
+ deps:[{quem:'Clara, irritada', txt:'"Era MEU pedaço. Eu tinha guardado. Alguém comeu e nem pediu."'}],
+ aviso:'Antes de acusar alguém da casa, veja o que as pistas realmente dizem.',
+ hips:[
+  {id:'a', t:'O irmão mais novo comeu'},{id:'b', t:'O pai comeu'},
+  {id:'c', t:'A avó guardou o pedaço em outro lugar'},{id:'d', t:'Ninguém comeu: o bolo foi jogado fora'}
+ ],
+ pistas:[
+  {fonte:'O prato do bolo', txt:'"O prato não está na pia nem na lava-louças. E não tem nenhum prato sujo de bolo em lugar nenhum da casa."',
+   perg:'O que isso sugere?', ops:['Que ninguém comeu o bolo ali em casa','Que alguém lavou o prato','Que o bolo foi jogado fora'],
+   c:0, el:'a', el2:'b', fb:'Sem prato sujo e sem prato na pia: ninguém sentou para comer. Duas hipóteses caem de uma vez com uma pista bem simples.'},
+  {fonte:'O lixo da cozinha', txt:'"Foi verificado: não tem bolo nenhum no lixo, nem embalagem, nem migalha."',
+   perg:'O que essa pista elimina?', ops:['Que o bolo foi jogado fora','Que o irmão comeu','Nada'],
+   c:0, el:'d', fb:'O bolo não foi descartado. Então ele existe em algum lugar, e sobrou uma explicação só.'},
+  {fonte:'A avó, perguntada', txt:'"Ah, eu passei o bolo para um potinho com tampa e botei na parte de baixo da geladeira, para não secar. Está lá, atrás do suco."',
+   perg:'O que aconteceu com o bolo?', ops:['Foi guardado em outro lugar para conservar melhor','Foi comido','Desapareceu'],
+   c:0, el:'c', fb:'O bolo estava na geladeira o tempo todo, só em outro recipiente e em outra prateleira. Clara procurou no lugar onde deixou, e não na geladeira inteira.'}
+ ],
+ vers:[{t:'O irmão comeu',ok:false},{t:'O pai comeu',ok:false},{t:'A avó guardou em outro lugar',ok:true},{t:'Foi jogado fora',ok:false}],
+ sol:{t:'Estava na geladeira o tempo todo!',
+  x:'A avó passou o bolo para um pote com tampa, para não secar, e colocou na prateleira de baixo, atrás do suco. Clara olhou só onde ela mesma tinha deixado.<br><br>Ela chegou da escola já com a frase pronta: "alguém comeu e nem pediu". E o bolo estava a trinta centímetros de onde ela procurou.'},
+ licao:'<b>Erro evitado:</b> acusar antes de procurar bem. Quando algo não está onde você deixou, a primeira coisa é procurar em volta e perguntar. "Alguém pegou?" é uma pergunta muito melhor que "quem pegou?".',
+ ref:['Como Clara poderia ter começado essa conversa em casa?','Já aconteceu de você achar que algo sumiu e estar bem ali?']
+},
+{
+ nome:'O Recado na Porta', dif:1,
+ desc:'A mãe deixou recado e ninguém viu.',
+ resumo:'A mãe de Rafa avisou por escrito que ia chegar tarde e que ele devia esquentar a comida. Rafa ficou sem jantar e disse que ninguém avisou nada.',
+ deps:[
+  {quem:'A mãe', txt:'"Eu deixei recado! Deixei escrito antes de sair."'},
+  {quem:'Rafa', txt:'"Não tinha recado nenhum. Eu procurei na geladeira, que é onde ela sempre deixa."'}
+ ],
+ aviso:'Os dois estão dizendo a verdade. Descubra como isso é possível.',
+ hips:[
+  {id:'a', t:'A mãe esqueceu de deixar o recado'},
+  {id:'b', t:'Rafa viu e ignorou'},
+  {id:'c', t:'O recado foi deixado em um lugar diferente do habitual'},
+  {id:'d', t:'Alguém tirou o recado do lugar'}
+ ],
+ pistas:[
+  {fonte:'Procurando pela casa', txt:'"O recado foi encontrado: estava colado na porta do micro-ondas, e não na geladeira."',
+   perg:'O que isso elimina?', ops:['Que a mãe esqueceu de deixar o recado','Que Rafa ignorou','Nada'],
+   c:0, el:'a', fb:'O recado existiu e foi escrito. A mãe não esqueceu nada. Agora falta entender por que Rafa não viu.'},
+  {fonte:'O hábito da casa', txt:'"Em todos os outros dias, o recado vai na porta da geladeira, com ímã. Rafa olhou lá, viu que não tinha nada e concluiu que não havia recado."',
+   perg:'Por que Rafa não viu?', ops:['Ele procurou no lugar de sempre, e o recado estava em outro','Ele não procurou','Ele viu e ignorou'],
+   c:0, el:'b', fb:'Ele procurou, e procurou no lugar certo segundo o hábito da casa. O recado é que estava fora do lugar combinado.'},
+  {fonte:'A mãe explicou', txt:'"É que o ímã da geladeira quebrou ontem. Aí eu colei no micro-ondas, achando que ele ia ver porque ia esquentar a comida ali."',
+   perg:'O que aconteceu?', ops:['O recado mudou de lugar sem ninguém combinar','Alguém tirou o recado','A mãe mentiu'],
+   c:0, el:'d', fb:'O ímã quebrou e o recado mudou de lugar sem aviso. Cada um seguiu uma lógica razoável: ela achou que ele ia ver no micro-ondas, ele olhou onde sempre olha.'}
+ ],
+ vers:[{t:'A mãe esqueceu de deixar',ok:false},{t:'Rafa viu e ignorou',ok:false},{t:'O recado estava em lugar diferente do habitual',ok:true},{t:'Alguém tirou o recado',ok:false}],
+ sol:{t:'O recado trocou de lugar!',
+  x:'O ímã da geladeira quebrou, e a mãe colou o recado no micro-ondas. Rafa procurou na geladeira, lugar de sempre, e concluiu que não havia recado.<br><br>Ninguém errou de propósito e os dois agiram de forma razoável. O que faltou foi avisar que o lugar do recado tinha mudado.'},
+ licao:'<b>Erro evitado:</b> achar que recado deixado é recado recebido. A informação precisa chegar, e chegar onde a pessoa vai procurar. Quando alguém diz "eu avisei" e o outro diz "não recebi", os dois podem estar certos.',
+ ref:['O que eles podem combinar para o recado nunca mais se perder?','Já aconteceu de você não achar algo porque procurou no lugar de sempre?']
+},
+{
+ nome:'Quem Regou as Plantas?', dif:1,
+ desc:'Alguém andou cuidando das plantas da sala.',
+ resumo:'As plantinhas da sala estavam quase secas na semana passada. Hoje estão viçosas e com a terra úmida. Ninguém assumiu.',
+ deps:[{quem:'A professora', txt:'"Alguém está cuidando das plantas e não falou nada. Eu queria agradecer."'}],
+ aviso:'Mistério gentil. Quatro pessoas poderiam ter sido.',
+ hips:[
+  {id:'a', t:'Foi o faxineiro da escola'},{id:'b', t:'Foi Bruno, que senta perto da janela'},
+  {id:'c', t:'Foi Ane, que chega sempre mais cedo'},{id:'d', t:'Foi a professora e esqueceu'}
+ ],
+ pistas:[
+  {fonte:'A rotina da limpeza', txt:'"O faxineiro passa só nas quartas e não mexe em plantas, por orientação da escola."',
+   perg:'O que isso elimina?', ops:['Que foi o faxineiro','Que foi Bruno','Nada'],
+   c:0, el:'a', fb:'Hipótese mais prática checada e descartada. Sempre vale começar pelas explicações institucionais.'},
+  {fonte:'A professora', txt:'"Eu não reguei, não. Nem trouxe regador. Tanto que achei que as plantas fossem morrer."',
+   perg:'O que isso elimina?', ops:['Que foi a professora','Que foi Ane','Nada'],
+   c:0, el:'d', fb:'Ela não só não regou, como achava que as plantas fossem morrer. Sobraram dois alunos.'},
+  {fonte:'A garrafinha de água', txt:'"Tem uma garrafinha rosa escondida atrás do armário, com um pouco de água. E Ane chega todo dia 20 minutos antes do sinal, antes de todo mundo."',
+   perg:'Quem cuidou das plantas?', ops:['Ane, que chega antes de todos e deixa a garrafinha escondida','Bruno','Não dá para saber'],
+   c:0, el:'b', fb:'Garrafinha escondida mais chegada antecipada diária: era ela. Bruno senta perto da janela, mas nunca chega antes do sinal.'}
+ ],
+ vers:[{t:'Foi o faxineiro',ok:false},{t:'Foi Bruno',ok:false},{t:'Foi Ane',ok:true},{t:'Foi a professora',ok:false}],
+ sol:{t:'Era Ane!',
+  x:'Ela chega vinte minutos antes do sinal todos os dias e rega as plantas com a garrafinha dela, que esconde atrás do armário. Quando a professora agradeceu, Ane disse: "ah, eu só não queria que elas morressem".<br><br>Ela fez isso por semanas sem contar a ninguém.'},
+ licao:'<b>Erro evitado:</b> achar que gentileza sempre vem com anúncio. Muita gente faz coisas boas em silêncio, e quem não procura não vê. Vale treinar o olho para o cuidado que ninguém comenta.',
+ ref:['Por que você acha que Ane não contou a ninguém?','Você já fez algo bom que ninguém soube?']
+},
+{
+ nome:'O Celular na Aula', dif:1,
+ desc:'Um celular tocou na prova. De quem era?',
+ resumo:'No meio da prova, um celular tocou alto. A professora quer saber de quem era, porque é contra as regras.',
+ deps:[{quem:'A professora', txt:'"Tocou um celular. Quem foi? Ninguém levantou a mão."'}],
+ aviso:'A primeira suspeita costuma ser a mais óbvia. Veja se as pistas confirmam.',
+ hips:[
+  {id:'a', t:'Era de Duda, que estava com a mochila aberta'},
+  {id:'b', t:'Era de Igor, que já foi advertido por isso antes'},
+  {id:'c', t:'Era de alguém da sala ao lado'},
+  {id:'d', t:'Era o celular da própria professora'}
+ ],
+ pistas:[
+  {fonte:'A direção do som', txt:'"Três alunos confirmam: o som vinha do fundo da sala, perto da parede, e não das carteiras."',
+   perg:'O que isso elimina?', ops:['Duda e Igor, que sentam na frente','Só Duda','Nada'],
+   c:0, el:'a', el2:'b', fb:'O som vinha do fundo, perto da parede, e os dois suspeitos sentam na frente. Repare que Igor caiu mesmo sendo o mais suspeito pela história dele.'},
+  {fonte:'A mesa da professora', txt:'"Fica na frente da sala, do lado oposto. E o celular dela estava no silencioso, ela mostrou."',
+   perg:'O que isso elimina?', ops:['Que era o celular da professora','Que era de outra sala','Nada'],
+   c:0, el:'d', fb:'Posição errada e aparelho no silencioso. Sobrou uma explicação.'},
+  {fonte:'A parede do fundo', txt:'"Do outro lado dessa parede fica a sala do 7º ano B, que estava em aula normal, sem prova."',
+   perg:'De onde vinha o som?', ops:['Da sala ao lado, através da parede','De dentro da sala','Não dá para saber'],
+   c:0, el:'c', fb:'O celular tocou na sala vizinha e o som atravessou a parede. Ninguém da turma quebrou regra nenhuma, e Igor quase levou a culpa por reputação.'}
+ ],
+ vers:[{t:'Era de Duda',ok:false},{t:'Era de Igor',ok:false},{t:'Era da sala ao lado',ok:true},{t:'Era da professora',ok:false}],
+ sol:{t:'Vinha da sala ao lado!',
+  x:'O celular tocou no 7º ano B, do outro lado da parede do fundo, e o som atravessou. Ninguém da turma tinha celular ligado.<br><br>Igor foi o primeiro nome que todos pensaram, porque já tinha sido advertido antes. E ele era inocente.'},
+ licao:'<b>Erro evitado:</b> acusar por histórico. Já ter feito algo uma vez não prova nada sobre hoje. Antes de olhar quem tem fama de culpado, vale checar o básico: de onde veio o som, quem estava onde, o que era possível.',
+ ref:['Como Igor deve ter se sentido sendo o primeiro suspeito?','Qual pista resolveu o caso de verdade?']
+}
+];
+
+let atual=-1;
+const resolvidos=new Array(CASOS.length).fill(false);
+const estado=CASOS.map(()=>({el:new Set(), feitas:0, julgou:false}));
+
+function irMenu(){
+  document.getElementById('t-caso').classList.remove('on');
+  document.getElementById('t-menu').classList.add('on');
+  montarMenu(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function estrelas(n){ return '◆'.repeat(n)+'◇'.repeat(5-n); }
+
+let filtro='todos';
+function filtrar(f,btn){
+  filtro=f;
+  document.querySelectorAll('.conf-ops .cf').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  montarMenu();
+}
+function ordemCasos(){
+  const faceis=[], dificeis=[];
+  CASOS.forEach((c,i)=>{ (c.dif<=2?faceis:dificeis).push(i); });
+  if(filtro==='facil') return faceis;
+  if(filtro==='dificil') return dificeis;
+  const out=[];
+  const max=Math.max(faceis.length,dificeis.length);
+  for(let k=0;k<max;k++){
+    if(k<faceis.length) out.push(faceis[k]);
+    if(k<dificeis.length) out.push(dificeis[k]);
+  }
+  return out;
+}
+function montarMenu(){
+  const ordem=ordemCasos();
+  document.getElementById('grade').innerHTML=ordem.map(i=>{
+    const c=CASOS[i];
+    return `<button class="cc ${resolvidos[i]?'feito':''}" onclick="abrir(${i})">
+      ${resolvidos[i]?'<div class="cc-ok">✓</div>':''}
+      <div class="cc-n">${c.dif<=2?'Fácil':'Difícil'}</div>
+      <div class="cc-nome">${esc(c.nome)}</div>
+      <div class="cc-desc">${esc(c.desc)}</div>
+      <div class="cc-dif">${estrelas(c.dif)}</div>
+    </button>`;
+  }).join('');
+  const n=resolvidos.filter(Boolean).length;
+  document.getElementById('cont').textContent=n+' de '+CASOS.length+' resolvidos';
+  const box=document.getElementById('fimArq');
+  if(n===CASOS.length){
+    box.style.display='block';
+    document.getElementById('listaLic').innerHTML=CASOS.map((c,i)=>
+      `${i+1}. ${c.licao.replace(/<b>Erro evi[dt]ado:<\/b>\s*/,'')}`).join('<br><br>');
+  } else box.style.display='none';
+}
+function abrir(i){
+  atual=i;
+  document.getElementById('t-menu').classList.remove('on');
+  document.getElementById('t-caso').classList.add('on');
+  render(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function render(){
+  const c=CASOS[atual], st=estado[atual];
+  const selo=document.getElementById('cSelo');
+  selo.textContent='Caso '+String(atual+1).padStart(2,'0')+(resolvidos[atual]?' · resolvido':' · em aberto');
+  selo.className='carimbo'+(resolvidos[atual]?' feito':'');
+  document.getElementById('cNome').textContent=c.nome;
+  document.getElementById('cDif').textContent='Dificuldade '+estrelas(c.dif);
+  document.getElementById('cResumo').textContent=c.resumo;
+  document.getElementById('cDeps').innerHTML=c.deps.map(d=>
+    `<div class="dep"><div class="dep-quem">${esc(d.quem)}</div><div class="dep-txt">${esc(d.txt)}</div></div>`).join('');
+  document.getElementById('cAviso').innerHTML=c.aviso;
+  montarHips();
+  document.getElementById('cPistas').innerHTML=c.pistas.map((p,j)=>{
+    const sh=p.ops.map((o,k)=>({t:o,o:k})).sort(()=>Math.random()-.5);
+    const nc=sh.findIndex(x=>x.o===p.c);
+    return `<div class="pista" id="pi_${j}">
+      <div class="pista-n ${p.perigo?'perigo':''}">${p.perigo?'Pista '+(j+1)+' · cuidado':'Pista '+(j+1)}</div>
+      <div class="pista-fonte">${esc(p.fonte)}</div>
+      <div class="pista-txt">${esc(p.txt)}</div>
+      <div class="pq">${esc(p.perg)}</div>
+      <div class="ops" id="op_${j}">
+        ${sh.map((x,k)=>`<button class="op" onclick="resp(${j},${k},${nc},this)">${esc(x.t)}</button>`).join('')}
+      </div>
+      <div class="fb" id="fb_${j}"></div>
+    </div>`;
+  }).join('');
+  st.el=new Set(); st.feitas=0; st.julgou=false;
+  document.getElementById('cProg').style.width='0%';
+  document.getElementById('cProgLb').textContent='0 de '+c.pistas.length+' pistas analisadas';
+  document.getElementById('cFinal').className='final';
+  document.getElementById('cRef').style.display='none';
+  document.getElementById('btnProx').style.display='none';
+  document.querySelectorAll('.cf').forEach(b=>b.classList.remove('on'));
+  montarVers();
+}
+function montarHips(){
+  const c=CASOS[atual], st=estado[atual];
+  document.getElementById('cHips').innerHTML=c.hips.map(h=>
+    `<div class="hip ${st.el.has(h.id)?'fora':''}">${esc(h.t)}</div>`).join('');
+}
+function marcarConf(btn){
+  document.querySelectorAll('.cf').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+function resp(j,escolha,certa,btn){
+  const box=document.getElementById('op_'+j);
+  if(box.dataset.feito)return; box.dataset.feito='1';
+  const c=CASOS[atual], st=estado[atual], p=c.pistas[j];
+  const ops=box.querySelectorAll('.op');
+  ops.forEach(o=>o.disabled=true);
+  ops[certa].classList.add('certa');
+  const fb=document.getElementById('fb_'+j);
+  if(escolha===certa){ fb.className='fb on fb-ok'; fb.innerHTML='Boa dedução! '+p.fb; }
+  else { btn.classList.add('errada'); fb.className='fb on fb-no'; fb.innerHTML='Quase! A resposta certa está em verde. '+p.fb; }
+  ['el','el2','el3'].forEach(k=>{ if(p[k]) st.el.add(p[k]); });
+  document.getElementById('pi_'+j).classList.add('feita');
+  st.feitas++;
+  document.getElementById('cProg').style.width=Math.round(st.feitas/c.pistas.length*100)+'%';
+  document.getElementById('cProgLb').textContent=st.feitas+' de '+c.pistas.length+' pistas analisadas';
+  montarHips(); montarVers();
+}
+function montarVers(){
+  const c=CASOS[atual], st=estado[atual];
+  const pronto=st.feitas>=c.pistas.length;
+  document.getElementById('cSub').textContent = pronto
+    ? 'Todas as pistas analisadas. Qual é o seu veredito?'
+    : 'Analise as '+c.pistas.length+' pistas antes de concluir. Faltam '+(c.pistas.length-st.feitas)+'.';
+  document.getElementById('cVers').innerHTML=c.vers.map((v,j)=>
+    `<button class="ver" ${(!pronto||st.julgou)?'disabled':''} onclick="julgar(${j},this)">${esc(v.t)}</button>`).join('');
+}
+function julgar(j,btn){
+  const c=CASOS[atual], st=estado[atual];
+  if(st.julgou)return; st.julgou=true;
+  document.querySelectorAll('#cVers .ver').forEach(b=>b.disabled=true);
+  const box=document.getElementById('cFinal');
+  if(c.vers[j].ok){
+    btn.classList.add('acertou');
+    box.className='final on bom';
+    box.innerHTML='<div class="final-t">'+c.sol.t+'</div><div class="final-x">'+c.sol.x+'</div><div class="licao">'+c.licao+'</div>';
+    const selo=document.getElementById('cSelo');
+    selo.textContent='Caso '+String(atual+1).padStart(2,'0')+' · resolvido';
+    selo.className='carimbo feito';
+  } else {
+    btn.classList.add('errou');
+    box.className='final on ruim';
+    box.innerHTML='<div class="final-t">Não era essa a resposta</div><div class="final-x">Releia as pistas com calma, principalmente as marcadas com cuidado.<br><br>'+c.sol.x+'</div><div class="licao">'+c.licao+'</div>';
+  }
+  resolvidos[atual]=true;
+  const ref=document.getElementById('cRef');
+  ref.innerHTML=c.ref.map(q=>`<div class="nota-lb">${esc(q)}</div><textarea class="nota" placeholder="Escreva aqui..."></textarea>`).join('');
+  ref.style.display='block';
+  const n=resolvidos.filter(Boolean).length;
+  document.getElementById('cont').textContent=n+' de '+CASOS.length+' resolvidos';
+  document.getElementById('btnProx').style.display='inline-block';
+}
+function prox(){
+  const ordem=ordemCasos();
+  const pos=ordem.indexOf(atual);
+  if(pos>-1 && pos<ordem.length-1) abrir(ordem[pos+1]);
+  else irMenu();
+}
+montarMenu();
+</script>
+</body>
+</html>
