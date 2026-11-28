@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tudo Que Eu Aprendi</title>
+<style>
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+:root{
+  --verde:#1f4435; --verde2:#2d5c47; --papel:#fffdf5; --papel2:#f7f0dd;
+  --ink:#2a2a22; --ink2:#4c4a3c; --muted:#8e8a78; --linha:#ddd2b6;
+  --ouro:#c99a2e; --ouro-l:#fdf6e3; --ouro-e:#8a6a12;
+  --ok:#2f7d4e; --ok-l:#e6f3ec; --quase:#b07a12; --quase-l:#fdf3e0;
+  --rosa:#c05a72; --azul:#2f6283;
+}
+body{
+  font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;
+  background:var(--verde);
+  background-image:radial-gradient(circle at 15% 10%,rgba(201,154,46,.22),transparent 48%),
+                   radial-gradient(circle at 85% 85%,rgba(201,154,46,.16),transparent 46%);
+  background-attachment:fixed; min-height:100vh; color:var(--ink); font-size:16px; line-height:1.55;
+}
+.wrap{ max-width:700px; margin:0 auto; padding:16px 16px 70px; }
+
+.cab{ text-align:center; margin-bottom:14px; }
+.cab-t{ font-size:26px; font-weight:800; color:var(--ouro); letter-spacing:.04em; text-shadow:2px 2px 0 rgba(0,0,0,.4); line-height:1.2; }
+.cab-s{ font-size:12.5px; color:#a8c0b2; font-weight:700; margin-top:3px; }
+
+.medalheiro{
+  background:rgba(255,255,255,.1); border:3px solid var(--ouro); border-radius:18px;
+  padding:11px 16px; margin-bottom:15px; text-align:center;
+}
+.med-n{ font-size:30px; font-weight:800; color:var(--ouro); line-height:1.1; }
+.med-lb{ font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.09em; color:#a8c0b2; }
+
+.nav{ display:flex; gap:7px; flex-wrap:wrap; justify-content:center; margin-bottom:15px; }
+.nb{
+  background:rgba(255,255,255,.1); border:2.5px solid #7f9a8c; border-radius:20px;
+  padding:7px 14px; font-family:inherit; font-size:13px; font-weight:800; color:#fff; cursor:pointer;
+}
+.nb:hover{ background:rgba(255,255,255,.2); }
+.nb.on{ background:var(--ouro); color:#3a2a06; border-color:var(--ouro); }
+
+.tela{ display:none; } .tela.on{ display:block; animation:sobe .25s ease; }
+@keyframes sobe{ from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+.cx{
+  background:var(--papel); border:4px solid var(--ouro-e); border-radius:14px;
+  padding:19px 21px; margin-bottom:15px; box-shadow:0 7px 0 rgba(0,0,0,.28);
+}
+.t{ font-size:20px; font-weight:800; color:var(--verde); margin-bottom:5px; }
+.s{ font-size:13.5px; color:var(--muted); font-weight:600; line-height:1.65; }
+
+.festa{
+  background:var(--ouro-l); border:3px dashed var(--ouro); border-radius:12px;
+  padding:14px 17px; font-size:14px; font-weight:700; color:#6b4e12; line-height:1.7; margin:13px 0;
+}
+
+.item{
+  background:var(--papel2); border:3px solid var(--linha); border-radius:12px;
+  padding:14px 16px; margin-bottom:11px;
+}
+.item.feito{ border-color:var(--ok); background:var(--ok-l); }
+.item-n{
+  display:inline-block; background:var(--verde); color:var(--ouro); border-radius:13px;
+  padding:2px 11px; font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; margin-bottom:7px;
+}
+.item-perg{ font-size:16px; font-weight:800; line-height:1.5; margin-bottom:4px; }
+.item-sub{ font-size:12.5px; color:var(--muted); font-weight:700; font-style:italic; }
+
+.ops{ display:flex; flex-direction:column; gap:7px; margin-top:10px; }
+.op{
+  background:#fff; border:2.5px solid var(--linha); border-radius:10px; padding:10px 14px;
+  font-family:inherit; font-size:14.5px; font-weight:700; color:var(--ink2); cursor:pointer;
+  text-align:left; transition:all .12s;
+}
+.op:hover:not(:disabled){ background:var(--ouro-l); border-color:var(--ouro); }
+.op:disabled{ cursor:default; opacity:.6; }
+.op.certa{ background:var(--ok-l); border-color:var(--ok); color:var(--ok); opacity:1; }
+.op.quase{ background:var(--quase-l); border-color:var(--quase); color:var(--quase); opacity:1; }
+
+.fb{ border-radius:10px; padding:11px 14px; margin-top:10px; font-size:13.5px; font-weight:700; display:none; line-height:1.65; }
+.fb.on{ display:block; animation:sobe .2s ease; }
+.fb-ok{ background:var(--ok-l); border:2.5px solid var(--ok); color:#1f5637; }
+.fb-q{ background:var(--quase-l); border:2.5px solid var(--quase); color:#6b4710; }
+.medalha{ font-size:13px; font-weight:800; color:var(--ouro-e); margin-top:6px; }
+
+.btn{
+  font-family:inherit; font-size:15px; font-weight:800; padding:11px 22px; border-radius:11px;
+  border:3px solid var(--verde); cursor:pointer; box-shadow:0 4px 0 var(--verde); transition:all .1s;
+}
+.btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--verde); }
+.b-ou{ background:var(--ouro); color:#3a2a06; }
+.b-br{ background:#fff; color:var(--verde); }
+.linha{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+
+.prog{ height:11px; background:var(--linha); border-radius:9px; overflow:hidden; margin:9px 0 4px; }
+.prog i{ display:block; height:100%; background:var(--ouro); width:0; transition:width .5s ease; }
+.prog-lb{ font-size:12px; font-weight:700; color:var(--muted); }
+
+.nota{
+  width:100%; border:2.5px solid var(--linha); border-radius:10px; padding:10px 13px;
+  font-family:inherit; font-size:14.5px; color:var(--ink); background:#fff;
+  resize:vertical; min-height:54px; outline:none; line-height:1.5;
+}
+.nota:focus{ border-color:var(--ouro); }
+.nota::placeholder{ color:#c0b79f; font-style:italic; }
+.nota-lb{ font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); margin:12px 0 5px; }
+
+/* DIPLOMA */
+.diploma{
+  background:var(--papel); border:7px double var(--ouro-e); border-radius:8px;
+  padding:26px 24px; text-align:center; position:relative;
+}
+.dip-selo{ font-size:46px; line-height:1; }
+.dip-t{ font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:.17em; color:var(--ouro-e); margin:9px 0 4px; }
+.dip-nome{ font-size:27px; font-weight:800; color:var(--verde); border-bottom:3px solid var(--linha); display:inline-block; padding:0 22px 4px; margin-bottom:12px; }
+.dip-txt{ font-size:14px; font-weight:600; color:var(--ink2); line-height:1.8; max-width:430px; margin:0 auto; }
+.dip-n{ font-size:40px; font-weight:800; color:var(--ouro); margin:12px 0 0; }
+.dip-nlb{ font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.09em; color:var(--muted); }
+
+.lista-f{ font-size:13.5px; color:var(--ink2); font-weight:700; line-height:1.95; }
+.lista-f b{ color:var(--verde); }
+.grupo-lb{
+  background:var(--verde); color:var(--ouro); border-radius:10px; padding:8px 14px;
+  font-size:13px; font-weight:800; margin:16px 0 11px; text-transform:uppercase; letter-spacing:.07em;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="cab">
+    <div class="cab-t">TUDO QUE EU APRENDI<br>ESTE ANO</div>
+    <div class="cab-s">Rodada de revisão · só coisa que você já sabe</div>
+  </div>
+
+  <div class="medalheiro">
+    <div class="med-n" id="medN">0</div>
+    <div class="med-lb">medalhas conquistadas</div>
+  </div>
+
+  <div class="nav">
+    <button class="nb on" onclick="ir('inicio',this)">🎉 Início</button>
+    <button class="nb" onclick="ir('ditados',this)">💬 Ditados</button>
+    <button class="nb" onclick="ir('pistas',this)">🔍 Pistas</button>
+    <button class="nb" onclick="ir('ferramentas',this)">🧰 Ferramentas</button>
+    <button class="nb" onclick="ir('diploma',this)">🏅 Diploma</button>
+  </div>
+
+  <!-- INÍCIO -->
+  <div class="tela on" id="t-inicio">
+    <div class="cx">
+      <div class="t">Esta rodada é diferente</div>
+      <div class="s">Aqui não tem nada novo. Nada. Tudo o que aparece nesta página são coisas que você já aprendeu ao longo do ano.</div>
+      <div class="festa">
+        Não vale se preocupar com erro aqui. Se você errar alguma, a resposta aparece na hora e você continua, sem perder nada.<br><br>
+        Cada acerto vale uma medalha. No fim tem um diploma com o seu nome e o total.
+      </div>
+      <div class="s" style="font-weight:800;color:var(--ink)">O que você vai revisar</div>
+      <div class="s" style="margin-top:7px">
+        Dez ditados populares que você aprendeu a entender.<br>
+        Cinco pistas que você aprendeu a ler nas conversas.<br>
+        Três ferramentas que você aprendeu a usar.
+      </div>
+      <div class="linha"><button class="btn b-ou" onclick="ir('ditados',document.querySelectorAll('.nb')[1])">Começar a revisão</button></div>
+    </div>
+  </div>
+
+  <!-- DITADOS -->
+  <div class="tela" id="t-ditados">
+    <div class="cx">
+      <div class="t">Os ditados que você domina</div>
+      <div class="s">Leia o ditado e escolha o que ele significa. Todos esses apareceram nos jogos deste ano.</div>
+      <div class="prog"><i id="pD"></i></div>
+      <div class="prog-lb" id="lD">0 de 10</div>
+    </div>
+    <div id="listaD"></div>
+    <div class="linha"><button class="btn b-ou" onclick="ir('pistas',document.querySelectorAll('.nb')[2])">Ir para as pistas</button></div>
+  </div>
+
+  <!-- PISTAS -->
+  <div class="tela" id="t-pistas">
+    <div class="cx">
+      <div class="t">As pistas que você sabe ler</div>
+      <div class="s">Cinco situações bem curtas. Você já resolveu dezenas parecidas.</div>
+      <div class="prog"><i id="pP"></i></div>
+      <div class="prog-lb" id="lP">0 de 5</div>
+    </div>
+    <div id="listaP"></div>
+    <div class="linha"><button class="btn b-ou" onclick="ir('ferramentas',document.querySelectorAll('.nb')[3])">Ir para as ferramentas</button></div>
+  </div>
+
+  <!-- FERRAMENTAS -->
+  <div class="tela" id="t-ferramentas">
+    <div class="cx">
+      <div class="t">As ferramentas que você usa</div>
+      <div class="s">Três coisas que você aprendeu a fazer e que servem para a vida toda.</div>
+      <div class="prog"><i id="pF"></i></div>
+      <div class="prog-lb" id="lF">0 de 3</div>
+    </div>
+    <div id="listaF"></div>
+    <div class="linha"><button class="btn b-ou" onclick="ir('diploma',document.querySelectorAll('.nb')[4])">Ver o diploma</button></div>
+  </div>
+
+  <!-- DIPLOMA -->
+  <div class="tela" id="t-diploma">
+    <div class="cx">
+      <div class="diploma">
+        <div class="dip-selo">🏅</div>
+        <div class="dip-t">Certificado de conclusão</div>
+        <div class="dip-nome" id="dipNome">Carolina</div>
+        <div class="dip-txt">
+          concluiu um ano inteiro de trabalho sobre linguagem figurada, ironia, leitura de pistas emocionais, pedidos indiretos, ajuste de jeito de falar e investigação social.
+        </div>
+        <div class="dip-n" id="dipN">0</div>
+        <div class="dip-nlb">medalhas nesta revisão</div>
+      </div>
+    </div>
+
+    <div class="cx">
+      <div class="t">O que você sabe fazer hoje e não sabia no começo</div>
+      <div class="grupo-lb">Linguagem figurada</div>
+      <div class="lista-f">
+        <b>Entender ditados populares</b> sem travar no sentido literal<br>
+        <b>Perceber duplo sentido</b> em frases que podem ser lidas de dois jeitos<br>
+        <b>Reconhecer ironia</b>, quando a pessoa diz o contrário do que pensa<br>
+        <b>Julgar quando usar um ditado</b>, porque o certo na hora errada também machuca
+      </div>
+      <div class="grupo-lb">Leitura de pessoas</div>
+      <div class="lista-f">
+        <b>Ler pistas escondidas</b>: mensagem curta, demora, falta de emoji, tom seco<br>
+        <b>Comparar palavra e comportamento</b> e saber que o comportamento conta a verdade<br>
+        <b>Perceber pedidos indiretos</b>, como "que sol forte nessa mesa"<br>
+        <b>Reconhecer quando NÃO tem mágoa escondida</b>, que é tão importante quanto achar<br>
+        <b>Aceitar que às vezes não dá para saber</b>, e que isso é resposta de detetive bom
+      </div>
+      <div class="grupo-lb">Suas próprias falas</div>
+      <div class="lista-f">
+        <b>Mudar o jeito de falar</b> conforme a pessoa com quem você fala<br>
+        <b>Contar histórias completas</b>, dando o contexto que o outro precisa<br>
+        <b>Produzir tons diferentes</b> na própria voz<br>
+        <b>Consertar uma conversa</b> quando algo dá errado, sem se humilhar
+      </div>
+    </div>
+
+    <div class="cx">
+      <div class="t">Suas escolhas do ano</div>
+      <div class="nota-lb">Qual ditado você achou o mais engraçado?</div>
+      <textarea class="nota" placeholder="Escreva aqui..."></textarea>
+      <div class="nota-lb">Qual jogo foi o melhor de todos?</div>
+      <textarea class="nota" placeholder="Escreva aqui..."></textarea>
+      <div class="nota-lb">O que ficou mais fácil para você neste ano?</div>
+      <textarea class="nota" placeholder="Escreva aqui..."></textarea>
+      <div class="nota-lb">O que você quer treinar no ano que vem?</div>
+      <textarea class="nota" placeholder="Escreva aqui..."></textarea>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+const DITADOS=[
+ {q:'Cada macaco no seu galho',
+  ops:['Cada pessoa deve cuidar do que é da sua conta e fazer o que sabe','Macacos vivem em árvores','Cada um escolhe seu lugar favorito'], c:0,
+  fb:'Isso! Fala de cada um ficar no seu lugar e cuidar do que lhe cabe.'},
+ {q:'O cão chupando manga',
+  ops:['Algo impossível ou muito raro de acontecer','Um cachorro com fome','Algo muito gostoso'], c:0,
+  fb:'Exato! É aquilo que a gente nem imaginava que fosse acontecer.'},
+ {q:'Água mole em pedra dura, tanto bate até que fura',
+  ops:['Quem insiste com calma e constância acaba conseguindo','A água estraga as coisas','Pedra é mais forte que água'], c:0,
+  fb:'Perfeito! É o ditado da persistência.'},
+ {q:'Em terra de cego, quem tem um olho é rei',
+  ops:['Onde ninguém sabe muito, quem sabe um pouquinho já se destaca','Quem tem um olho é importante','Cegos escolhem reis'], c:0,
+  fb:'Certo! Fala de vantagem relativa, não de visão.'},
+ {q:'Gato escaldado tem medo de água fria',
+  ops:['Quem já se machucou fica com medo até de coisas parecidas e inofensivas','Gatos odeiam água','Água fria é perigosa'], c:0,
+  fb:'Isso mesmo! Explica por que alguém fica receoso depois de uma experiência ruim.'},
+ {q:'As aparências enganam',
+  ops:['O jeito que alguém parece por fora nem sempre mostra quem a pessoa é','Pessoas bonitas mentem','Não confie em ninguém'], c:0,
+  fb:'Exato! Foi o ditado da menina tímida que parecia metida.'},
+ {q:'Não adianta chorar sobre o leite derramado',
+  ops:['Não vale sofrer pelo que já passou e não tem volta','Leite derramado não se limpa','Chorar é inútil sempre'], c:0,
+  fb:'Certo! E lembra: é verdadeiro, mas na hora errada machuca.'},
+ {q:'Mentira tem perna curta',
+  ops:['Mentiras são descobertas rápido, não vão longe','Mentirosos são baixinhos','Mentir cansa'], c:0,
+  fb:'Isso! Foi o caso dos stories que entregaram a desculpa.'},
+ {q:'Uma andorinha só não faz verão',
+  ops:['Uma pessoa sozinha não dá conta do que é tarefa de um grupo','Andorinhas vivem no verão','Um sinal não quer dizer nada'], c:0,
+  fb:'Perfeito! Foi o ditado do trabalho em grupo.'},
+ {q:'Quem tem boca vai a Roma',
+  ops:['Quem fala e pergunta consegue o que precisa','Falar muito cansa','Viajar exige dinheiro'], c:0,
+  fb:'Certo! Fala do poder de se comunicar.'}
+];
+
+const PISTAS=[
+ {q:'Sua amiga sempre responde com áudio e emoji. Hoje ela respondeu só "tá bom." e demorou cinco horas.',
+  sub:'O que as pistas sugerem?',
+  ops:['Que provavelmente algo a incomodou','Que ela está com o celular novo','Que ela não sabe usar emoji'], c:0,
+  fb:'Isso! A mudança no jeito habitual dela é a pista, não a frase em si.'},
+ {q:'Alguém diz "nossa, que calor nessa sala, né?" olhando para o ventilador desligado.',
+  sub:'O que a pessoa quer de verdade?',
+  ops:['Que você ligue o ventilador','Conversar sobre o tempo','Saber a temperatura'], c:0,
+  fb:'Exato! É um pedido disfarçado de comentário. Foi o jogo do café.'},
+ {q:'Seu colega diz "nem queria ir nessa festa mesmo", e ele adora festas e não foi convidado.',
+  sub:'O que isso esconde?',
+  ops:['Mágoa por não ser chamado, protegendo o orgulho','Que ele mudou de gosto','Que ele estava doente'], c:0,
+  fb:'Certo! Quando a opinião muda de repente, costuma ser proteção.'},
+ {q:'Você avisou que não ia ao treino e sua amiga respondeu "de boa!" na hora, do jeito normal dela, e o motivo era dentista.',
+  sub:'Tem mágoa escondida aqui?',
+  ops:['Provavelmente não: houve motivo real e a resposta foi do jeito normal dela','Sim, ela está magoada','Sempre tem mágoa escondida'], c:0,
+  fb:'Muito bem! Essa é a mais importante de todas: nem toda resposta tranquila esconde algo.'},
+ {q:'Duas pessoas contam versões diferentes do mesmo momento, e as duas parecem sinceras.',
+  sub:'Qual a conclusão mais provável?',
+  ops:['Cada uma viveu uma parte e nenhuma está mentindo','Uma delas sempre mente','Nada aconteceu'], c:0,
+  fb:'Exato! Foi o caso do corredor, com Téo e Manu.'}
+];
+
+const FERRAS=[
+ {q:'As três perguntas mágicas, que você usa quando alguém fala algo estranho',
+  sub:'Qual é a terceira?',
+  ops:['O que a pessoa quis dizer de verdade?','Quem falou isso?','Isso foi ontem?'], c:0,
+  fb:'Isso! A sequência é: o que foi dito, isso faz sentido ao pé da letra, e o que ela quis dizer de verdade.'},
+ {q:'A régua das cinco coisas, que você usa antes de contar uma história',
+  sub:'Qual delas você descobriu que mais esquece?',
+  ops:['Por que estou contando isso','Quem são as pessoas','Onde aconteceu'], c:0,
+  fb:'Você mesma descobriu isso numa sessão! Dizer por que está contando é o que mais escapa, e é o que orienta quem escuta.'},
+ {q:'A pergunta de checagem, que serve para não ficar remoendo',
+  sub:'Como ela funciona?',
+  ops:['Você pergunta à pessoa em vez de adivinhar sozinha o que ela sentiu','Você espera ela falar primeiro','Você pergunta para outra pessoa'], c:0,
+  fb:'Exato! Perguntar custa dez segundos e adivinhar errado custa dias.'}
+];
+
+let medalhas=0;
+const prog={D:0,P:0,F:0};
+
+function ir(id,btn){
+  ['inicio','ditados','pistas','ferramentas','diploma'].forEach(t=>document.getElementById('t-'+t).classList.remove('on'));
+  document.getElementById('t-'+id).classList.add('on');
+  if(btn){ document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); }
+  if(id==='diploma') document.getElementById('dipN').textContent=medalhas;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function atualizar(){ document.getElementById('medN').textContent=medalhas; }
+
+function montar(dados, destino, chave, rotulo){
+  document.getElementById(destino).innerHTML=dados.map((d,i)=>{
+    const sh=d.ops.map((o,j)=>({t:o,o:j})).sort(()=>Math.random()-.5);
+    const nc=sh.findIndex(x=>x.o===d.c);
+    return `<div class="item" id="it_${chave}_${i}">
+      <div class="item-n">${rotulo} ${i+1}</div>
+      <div class="item-perg">${esc(d.q)}</div>
+      ${d.sub?`<div class="item-sub">${esc(d.sub)}</div>`:'<div class="item-sub">O que significa?</div>'}
+      <div class="ops" id="op_${chave}_${i}">
+        ${sh.map((x,j)=>`<button class="op" onclick="resp('${chave}',${i},${j},${nc},this)">${esc(x.t)}</button>`).join('')}
+      </div>
+      <div class="fb" id="fb_${chave}_${i}"></div>
+    </div>`;
+  }).join('');
+}
+const BANCOS={D:DITADOS,P:PISTAS,F:FERRAS};
+const TOTAIS={D:DITADOS.length,P:PISTAS.length,F:FERRAS.length};
+
+function resp(chave,i,escolha,certa,btn){
+  const box=document.getElementById('op_'+chave+'_'+i);
+  if(box.dataset.feito)return; box.dataset.feito='1';
+  const ops=box.querySelectorAll('.op');
+  ops.forEach(o=>o.disabled=true);
+  const d=BANCOS[chave][i];
+  const fb=document.getElementById('fb_'+chave+'_'+i);
+  if(escolha===certa){
+    ops[certa].classList.add('certa');
+    medalhas++;
+    fb.className='fb on fb-ok';
+    fb.innerHTML=esc(d.fb)+'<div class="medalha">+ 1 medalha 🏅</div>';
+    document.getElementById('it_'+chave+'_'+i).classList.add('feito');
+  } else {
+    btn.classList.add('quase');
+    ops[certa].classList.add('certa');
+    fb.className='fb on fb-q';
+    fb.innerHTML='A resposta é a que está em verde. '+esc(d.fb)+'<div class="medalha">Sem problema, segue o jogo!</div>';
+  }
+  prog[chave]++;
+  document.getElementById('p'+chave).style.width=Math.round(prog[chave]/TOTAIS[chave]*100)+'%';
+  document.getElementById('l'+chave).textContent=prog[chave]+' de '+TOTAIS[chave];
+  atualizar();
+}
+
+montar(DITADOS,'listaD','D','Ditado');
+montar(PISTAS,'listaP','P','Situação');
+montar(FERRAS,'listaF','F','Ferramenta');
+atualizar();
+</script>
+</body>
+</html>
