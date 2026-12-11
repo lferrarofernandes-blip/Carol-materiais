@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trilha das Férias</title>
+<style>
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+:root{
+  --mar:#18788c; --mar2:#1f94a8; --ceu:#7fd4e0; --areia:#fdf0d5;
+  --papel:#fffdf6; --ink:#28302e; --ink2:#48544f; --muted:#8d938c; --linha:#e0d6bb;
+  --coral:#f0654a; --sol:#f7c436; --menta:#44c08a; --uva:#8b63c7; --rosa:#f07a9e;
+  --ok:#2f8456; --ok-l:#e6f4ec;
+}
+body{
+  font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;
+  background:linear-gradient(175deg,var(--ceu) 0%,var(--mar2) 45%,var(--mar) 100%);
+  background-attachment:fixed; min-height:100vh; color:var(--ink); font-size:16px; line-height:1.5;
+}
+.wrap{ max-width:720px; margin:0 auto; padding:16px 15px 70px; }
+
+.cab{ text-align:center; margin-bottom:13px; }
+.cab-t{ font-size:30px; font-weight:800; color:#fff; letter-spacing:-.01em; text-shadow:3px 3px 0 rgba(0,0,0,.25); }
+.cab-s{ font-size:13px; color:rgba(255,255,255,.85); font-weight:700; }
+
+/* PLACAR */
+.placar{ display:flex; gap:11px; margin-bottom:13px; }
+.pj{
+  flex:1; background:var(--papel); border:4px solid #0e3f4a; border-radius:16px;
+  padding:10px; text-align:center; box-shadow:0 5px 0 rgba(0,0,0,.22); transition:all .2s;
+}
+.pj.vez{ background:var(--sol); transform:translateY(-3px); box-shadow:0 8px 0 rgba(0,0,0,.22); }
+.pj-nome{ font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:6px; }
+.pj-peao{ width:15px; height:15px; border-radius:50%; border:2.5px solid #0e3f4a; }
+.pj-casa{ font-size:23px; font-weight:800; }
+.pj-lb{ font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+
+/* TABULEIRO */
+.tab{
+  background:var(--areia); border:5px solid #0e3f4a; border-radius:18px;
+  padding:11px; margin-bottom:14px; box-shadow:0 6px 0 rgba(0,0,0,.25);
+  display:grid; grid-template-columns:repeat(6,1fr); gap:6px;
+}
+.casa{
+  aspect-ratio:1; border-radius:10px; border:2.5px solid rgba(0,0,0,.22);
+  display:flex; align-items:center; justify-content:center; position:relative;
+  font-size:17px; font-weight:800; color:rgba(0,0,0,.42);
+}
+.c-ditado{ background:#ffe9a8; } .c-tom{ background:#ffc5b8; }
+.c-detetive{ background:#bfe4f5; } .c-pedido{ background:#c9f0d8; }
+.c-conserto{ background:#e2d4f7; } .c-atuar{ background:#fcd4e4; }
+.c-festa{ background:#fff; } .c-sorte{ background:#ffd97d; border-style:dashed; }
+.casa.inicio{ background:var(--menta); color:#fff; font-size:11px; }
+.casa.fim{ background:var(--coral); color:#fff; font-size:11px; }
+.casa.aqui{ outline:4px solid #0e3f4a; outline-offset:-1px; z-index:2; }
+.peao{
+  position:absolute; width:17px; height:17px; border-radius:50%;
+  border:2.5px solid #0e3f4a; box-shadow:0 2px 3px rgba(0,0,0,.3); z-index:3;
+}
+.p1{ background:var(--coral); left:5px; bottom:5px; }
+.p2{ background:var(--uva); right:5px; bottom:5px; }
+
+/* DADO */
+.dado-area{
+  background:var(--papel); border:4px solid #0e3f4a; border-radius:16px;
+  padding:15px; margin-bottom:14px; text-align:center; box-shadow:0 5px 0 rgba(0,0,0,.22);
+}
+.dado{
+  width:78px; height:78px; margin:0 auto 11px; background:#fff;
+  border:4px solid #0e3f4a; border-radius:16px; display:flex; align-items:center;
+  justify-content:center; font-size:40px; font-weight:800; color:var(--mar);
+  box-shadow:0 5px 0 rgba(0,0,0,.2);
+}
+.dado.rola{ animation:gira .5s ease; }
+@keyframes gira{ 0%{transform:rotate(0) scale(1)} 50%{transform:rotate(180deg) scale(1.2)} 100%{transform:rotate(360deg) scale(1)} }
+.vez-txt{ font-size:14.5px; font-weight:800; margin-bottom:10px; }
+
+.btn{
+  font-family:inherit; font-size:15.5px; font-weight:800; padding:12px 26px; border-radius:14px;
+  border:4px solid #0e3f4a; cursor:pointer; box-shadow:0 5px 0 #0e3f4a; transition:all .1s;
+}
+.btn:active:not(:disabled){ transform:translateY(4px); box-shadow:0 1px 0 #0e3f4a; }
+.btn:disabled{ opacity:.45; cursor:default; }
+.b-sol{ background:var(--sol); color:#3a2a06; }
+.b-br{ background:#fff; color:var(--ink); }
+.b-me{ background:var(--menta); color:#fff; }
+.linha{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:11px; }
+
+/* DESAFIO */
+.desafio{
+  background:var(--papel); border:4px solid #0e3f4a; border-radius:16px;
+  padding:18px 20px; margin-bottom:14px; box-shadow:0 5px 0 rgba(0,0,0,.22); display:none;
+}
+.desafio.on{ display:block; animation:pula .35s ease; }
+@keyframes pula{ 0%{transform:scale(.9);opacity:0} 60%{transform:scale(1.03)} 100%{transform:scale(1);opacity:1} }
+.d-tipo{
+  display:inline-block; border-radius:16px; padding:4px 14px; font-size:11.5px;
+  font-weight:800; text-transform:uppercase; letter-spacing:.08em; margin-bottom:10px;
+  border:2.5px solid rgba(0,0,0,.25);
+}
+.d-txt{ font-size:18px; font-weight:800; line-height:1.45; }
+.d-dica{ font-size:13.5px; font-weight:600; color:var(--muted); margin-top:9px; line-height:1.6; }
+
+.legenda{
+  background:var(--papel); border:4px solid #0e3f4a; border-radius:16px;
+  padding:15px 17px; box-shadow:0 5px 0 rgba(0,0,0,.22);
+}
+.leg-t{ font-size:15px; font-weight:800; margin-bottom:10px; }
+.leg-item{ display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:700; color:var(--ink2); margin-bottom:6px; }
+.leg-cor{ width:19px; height:19px; border-radius:6px; border:2.5px solid rgba(0,0,0,.22); flex-shrink:0; }
+
+.vitoria{
+  background:var(--sol); border:5px solid #0e3f4a; border-radius:18px;
+  padding:24px; text-align:center; margin-bottom:14px; display:none;
+  box-shadow:0 6px 0 rgba(0,0,0,.25);
+}
+.vitoria.on{ display:block; animation:pula .4s ease; }
+.v-t{ font-size:27px; font-weight:800; color:#3a2a06; }
+.v-s{ font-size:15px; font-weight:700; color:#5a4410; margin-top:6px; }
+
+.aviso{
+  background:rgba(255,255,255,.92); border:3px dashed #0e3f4a; border-radius:14px;
+  padding:13px 16px; font-size:13.5px; font-weight:700; color:var(--ink2); line-height:1.65; margin-bottom:14px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="cab">
+    <div class="cab-t">TRILHA DAS FÉRIAS</div>
+    <div class="cab-s">Carol contra Lari · quem chega primeiro na casa 30</div>
+  </div>
+
+  <div class="aviso" id="avisoBox">
+    Joguem alternado. Cada casa tem um desafio rápido, e tem casas que são só diversão.<br>
+    <b>Importante:</b> ninguém volta por errar. Se não conseguir, aperta em "passo" e segue o jogo.
+  </div>
+
+  <div class="placar">
+    <div class="pj vez" id="pjC">
+      <div class="pj-nome"><span class="pj-peao" style="background:var(--coral)"></span>Carol</div>
+      <div class="pj-casa" id="casaC">0</div>
+      <div class="pj-lb">casa</div>
+    </div>
+    <div class="pj" id="pjL">
+      <div class="pj-nome"><span class="pj-peao" style="background:var(--uva)"></span>Lari</div>
+      <div class="pj-casa" id="casaL">0</div>
+      <div class="pj-lb">casa</div>
+    </div>
+  </div>
+
+  <div class="tab" id="tabuleiro"></div>
+
+  <div class="vitoria" id="vitoria">
+    <div class="v-t" id="vT"></div>
+    <div class="v-s">Boa partida! Dá para jogar de novo quando quiser.</div>
+    <div class="linha"><button class="btn b-br" onclick="location.reload()">Jogar outra vez</button></div>
+  </div>
+
+  <div class="dado-area" id="dadoArea">
+    <div class="vez-txt" id="vezTxt">Vez de Carol</div>
+    <div class="dado" id="dado">?</div>
+    <button class="btn b-sol" id="btnDado" onclick="rolar()">Rolar o dado</button>
+  </div>
+
+  <div class="desafio" id="desafio">
+    <div class="d-tipo" id="dTipo"></div>
+    <div class="d-txt" id="dTxt"></div>
+    <div class="d-dica" id="dDica"></div>
+    <div class="linha">
+      <button class="btn b-me" onclick="concluir()">Mandei bem!</button>
+      <button class="btn b-br" onclick="concluir()">Passo essa</button>
+    </div>
+  </div>
+
+  <div class="legenda">
+    <div class="leg-t">O que cada cor pede</div>
+    <div class="leg-item"><div class="leg-cor" style="background:#ffe9a8"></div>Ditado popular</div>
+    <div class="leg-item"><div class="leg-cor" style="background:#ffc5b8"></div>Falar com um tom</div>
+    <div class="leg-item"><div class="leg-cor" style="background:#bfe4f5"></div>Mini caso de detetive</div>
+    <div class="leg-item"><div class="leg-cor" style="background:#c9f0d8"></div>Pedido escondido</div>
+    <div class="leg-item"><div class="leg-cor" style="background:#e2d4f7"></div>Consertar a conversa</div>
+    <div class="leg-item"><div class="leg-cor" style="background:#fcd4e4"></div>Atuar ou fazer mímica</div>
+    <div class="leg-item"><div class="leg-cor" style="background:#fff"></div>Só diversão, sem desafio</div>
+    <div class="leg-item"><div class="leg-cor" style="background:#ffd97d;border-style:dashed"></div>Casa da sorte</div>
+  </div>
+
+</div>
+
+<script>
+const TIPOS={
+ ditado:{cls:'c-ditado',cor:'#ffe9a8',nome:'Ditado'},
+ tom:{cls:'c-tom',cor:'#ffc5b8',nome:'Tom de voz'},
+ detetive:{cls:'c-detetive',cor:'#bfe4f5',nome:'Detetive'},
+ pedido:{cls:'c-pedido',cor:'#c9f0d8',nome:'Pedido escondido'},
+ conserto:{cls:'c-conserto',cor:'#e2d4f7',nome:'Conserto'},
+ atuar:{cls:'c-atuar',cor:'#fcd4e4',nome:'Atuação'},
+ festa:{cls:'c-festa',cor:'#fff',nome:'Só diversão'},
+ sorte:{cls:'c-sorte',cor:'#ffd97d',nome:'Sorte'}
+};
+
+const DESAFIOS={
+ ditado:[
+  {t:'Explique o ditado "quem não tem cão caça com gato".',d:'Vale dar um exemplo da sua vida.'},
+  {t:'Use "água mole em pedra dura" numa frase sobre as suas férias.',d:''},
+  {t:'O que significa "o cão chupando manga"?',d:'E invente uma situação em que caberia.'},
+  {t:'Explique "gato escaldado tem medo de água fria".',d:'Por que a pessoa fica com medo?'},
+  {t:'Qual ditado você usaria para alguém que está com pressa de aprender algo?',d:'Dica: tem a ver com devagar.'},
+  {t:'Explique "as aparências enganam" com um exemplo inventado.',d:''},
+  {t:'Diga um ditado qualquer e a outra pessoa explica o que é.',d:'Você escolhe o ditado!'},
+  {t:'O que significa "uma andorinha só não faz verão"?',d:''},
+  {t:'Explique "mentira tem perna curta".',d:'Já viu isso acontecer de verdade?'},
+  {t:'Qual ditado combina com alguém que insistiu muito e conseguiu?',d:''}
+ ],
+ tom:[
+  {t:'Fale "que dia maravilhoso" de forma irônica.',d:'Vale exagerar!'},
+  {t:'Fale "tá tudo bem" como quem está magoado e não quer falar.',d:''},
+  {t:'Fale "adorei o presente" fingindo animação que você não sente.',d:'Esse é difícil e divertido.'},
+  {t:'Fale "eu já terminei" como quem está exausto.',d:''},
+  {t:'Fale "nossa, que surpresa" de dois jeitos: sincero e irônico.',d:'A outra pessoa adivinha qual é qual.'},
+  {t:'Fale "pode deixar" como quem está cansado de fazer isso sempre.',d:''},
+  {t:'Diga uma frase qualquer e a outra pessoa adivinha a emoção.',d:'Você escolhe a emoção em segredo.'},
+  {t:'Fale "que legal" nos cinco níveis de animação, do 1 ao 5.',d:'1 quase nada, 5 pulando de alegria.'}
+ ],
+ detetive:[
+  {t:'Sua amiga sempre manda áudio e emoji. Hoje respondeu só "ok." e demorou seis horas. O que você percebe?',d:''},
+  {t:'Alguém diz "nem queria ir nessa festa" e adora festas, mas não foi convidado. O que está acontecendo?',d:''},
+  {t:'Seu amigo passou direto por você no corredor. Cite três explicações possíveis que não sejam desprezo.',d:''},
+  {t:'A pessoa diz "tudo bem" com motivo real e tom normal. Tem mágoa escondida?',d:'Cuidado com essa!'},
+  {t:'Oito pessoas não responderam sua mensagem no grupo. Qual a explicação mais provável?',d:''},
+  {t:'A avó diz "não precisa se preocupar comigo" e fez seu bolo favorito. O que ela sente?',d:''},
+  {t:'Alguém sorri e fala "que bom que você veio" olhando para o relógio. O que você investiga?',d:''},
+  {t:'Duas pessoas contam versões diferentes do mesmo momento. Alguém está mentindo?',d:''}
+ ],
+ pedido:[
+  {t:'"Nossa, que sol forte nessa mesa, né?" O que a pessoa quer?',d:''},
+  {t:'"Essa louça vai se lavar sozinha?" O que isso significa de verdade?',d:''},
+  {t:'"Você viu que horas são?" O que a pessoa está pedindo?',d:''},
+  {t:'"Faz tempo que eu pedi, né?" Traduza em pedido direto.',d:''},
+  {t:'"Você também acha que tá frio aqui?" O que a pessoa quer?',d:''},
+  {t:'Invente um pedido escondido e a outra pessoa adivinha o que você quer.',d:'Sua vez de esconder!'},
+  {t:'"Que fila enorme, hein." O que a pessoa quer saber?',d:''},
+  {t:'"Eu tô meio sem dinheiro esse mês..." dito no meio de um convite. O que isso quer dizer?',d:''}
+ ],
+ conserto:[
+  {t:'Você contou um segredo de alguém sem perceber. O que você diz para consertar?',d:'Sem se humilhar e sem minimizar.'},
+  {t:'Você chegou atrasada pela terceira vez e a pessoa diz "tudo bem, já acostumei". O que você responde?',d:''},
+  {t:'Sua amiga está chorando porque perdeu um trabalho. O que você fala primeiro?',d:'Dica: conselho não é a primeira coisa.'},
+  {t:'Você fez uma piada e a pessoa ficou quieta. O que você faz?',d:''},
+  {t:'Sua colega não entregou a parte dela do trabalho de novo. Como você fala sem brigar?',d:''},
+  {t:'Você percebeu que alguém ficou de fora de um convite por engano. O que você diz?',d:''},
+  {t:'Alguém te magoou sem querer. Escolha: cortar a pessoa, engolir calada ou conversar? Explique.',d:''},
+  {t:'Você sentiu que alguém te ignorou. Faça a pergunta de checagem em voz alta.',d:'Dez segundos resolvem dias.'}
+ ],
+ atuar:[
+  {t:'Sem falar nada, mostre só com a cara: magoado, animado, em dúvida e cansado.',d:'A outra pessoa adivinha.'},
+  {t:'Finja que ganhou um presente horrível e precisa ser educada.',d:''},
+  {t:'Faça a mímica de um ditado e a outra pessoa adivinha qual é.',d:'Você escolhe o ditado.'},
+  {t:'Atue uma pessoa feliz pela amiga e triste por si mesma ao mesmo tempo.',d:'Duas emoções juntas!'},
+  {t:'Imite o jeito de falar de alguém animado demais, nível novela.',d:''},
+  {t:'Dirija a outra pessoa: diga como ela deve falar "já terminei tudo" e avalie.',d:'Você vira a diretora.'},
+  {t:'Atue alguém que diz "pode continuar" mas está chateado.',d:''},
+  {t:'Faça cara de quem está escondendo uma notícia boa.',d:''}
+ ],
+ festa:[
+  {t:'Conte a coisa mais legal que você fez nessas férias.',d:''},
+  {t:'Faça a sua melhor careta.',d:'A outra pessoa tem que imitar.'},
+  {t:'Diga três coisas que você quer fazer antes das aulas voltarem.',d:''},
+  {t:'Conte uma piada. Qualquer uma.',d:'Pode ser ruim, vale igual.'},
+  {t:'Escolha: sorvete ou açaí? E defenda sua escolha.',d:''},
+  {t:'Imite um animal e a outra pessoa adivinha.',d:''},
+  {t:'Conte qual foi o melhor jogo que você jogou este ano.',d:'Vale videogame ou os daqui!'},
+  {t:'Invente um nome para uma sorveteria.',d:''},
+  {t:'Diga três coisas que você faz muito bem.',d:'Vale se elogiar à vontade.'},
+  {t:'Dance cinco segundos sem música.',d:'A outra pessoa também tem que dançar.'}
+ ],
+ sorte:[
+  {t:'Sorte! Avance 2 casas.',d:'',ef:2},
+  {t:'Opa! Volte 1 casa.',d:'Mas sem desafio nenhum.',ef:-1},
+  {t:'Que sorte! Jogue o dado de novo.',d:'',ef:'dobro'},
+  {t:'Avance 3 casas!',d:'Dia de sorte.',ef:3},
+  {t:'Volte 2 casas.',d:'A trilha é assim mesmo!',ef:-2}
+ ]
+};
+
+const PLANO=[
+ 'inicio','ditado','festa','tom','detetive','sorte',
+ 'pedido','ditado','atuar','conserto','festa','tom',
+ 'detetive','sorte','ditado','pedido','atuar','festa',
+ 'conserto','tom','detetive','sorte','ditado','pedido',
+ 'festa','atuar','conserto','tom','detetive','fim'
+];
+
+const pos={C:0,L:0};
+let vez='C', desafioAberto=false, usados={};
+Object.keys(DESAFIOS).forEach(k=>usados[k]=[]);
+
+function montarTab(){
+  const t=document.getElementById('tabuleiro');
+  t.innerHTML=PLANO.map((tipo,i)=>{
+    let cls='casa', rot=i+1;
+    if(tipo==='inicio'){ cls+=' inicio'; rot='INÍCIO'; }
+    else if(tipo==='fim'){ cls+=' fim'; rot='FIM'; }
+    else cls+=' '+TIPOS[tipo].cls;
+    return `<div class="${cls}" id="casa${i}">${rot}</div>`;
+  }).join('');
+  desenharPeoes();
+}
+function desenharPeoes(){
+  document.querySelectorAll('.peao').forEach(p=>p.remove());
+  document.querySelectorAll('.casa').forEach(c=>c.classList.remove('aqui'));
+  ['C','L'].forEach(j=>{
+    const c=document.getElementById('casa'+pos[j]);
+    if(!c)return;
+    const p=document.createElement('div');
+    p.className='peao '+(j==='C'?'p1':'p2');
+    c.appendChild(p);
+  });
+  const atual=document.getElementById('casa'+pos[vez]);
+  if(atual) atual.classList.add('aqui');
+  document.getElementById('casaC').textContent=pos.C;
+  document.getElementById('casaL').textContent=pos.L;
+  document.getElementById('pjC').classList.toggle('vez',vez==='C');
+  document.getElementById('pjL').classList.toggle('vez',vez==='L');
+  document.getElementById('vezTxt').textContent='Vez de '+(vez==='C'?'Carol':'Lari');
+}
+function sortear(tipo){
+  const banco=DESAFIOS[tipo];
+  if(usados[tipo].length>=banco.length) usados[tipo]=[];
+  let i;
+  do { i=Math.floor(Math.random()*banco.length); } while(usados[tipo].includes(i));
+  usados[tipo].push(i);
+  return banco[i];
+}
+function rolar(){
+  if(desafioAberto)return;
+  const btn=document.getElementById('btnDado');
+  btn.disabled=true;
+  const d=document.getElementById('dado');
+  d.classList.add('rola');
+  const n=1+Math.floor(Math.random()*6);
+  let giros=0;
+  const anim=setInterval(()=>{
+    d.textContent=1+Math.floor(Math.random()*6);
+    if(++giros>6){ clearInterval(anim); d.textContent=n; d.classList.remove('rola'); andar(n); }
+  },70);
+}
+function andar(n){
+  pos[vez]=Math.min(PLANO.length-1, pos[vez]+n);
+  desenharPeoes();
+  setTimeout(()=>{
+    if(pos[vez]>=PLANO.length-1){ vencer(); return; }
+    abrirDesafio(PLANO[pos[vez]]);
+  },450);
+}
+function abrirDesafio(tipo){
+  if(tipo==='inicio'||tipo==='fim'){ passarVez(); return; }
+  const d=sortear(tipo);
+  const box=document.getElementById('desafio');
+  const tag=document.getElementById('dTipo');
+  tag.textContent=TIPOS[tipo].nome;
+  tag.style.background=TIPOS[tipo].cor;
+  document.getElementById('dTxt').textContent=d.t;
+  document.getElementById('dDica').textContent=d.d||'';
+  box.classList.add('on');
+  desafioAberto=true;
+  box.dataset.ef=d.ef!==undefined?d.ef:'';
+  if(tipo==='sorte'){
+    box.querySelectorAll('.btn').forEach((b,i)=>{ b.style.display=i===0?'inline-flex':'none'; b.textContent='Beleza!'; });
+  } else {
+    const bs=box.querySelectorAll('.btn');
+    bs[0].style.display='inline-flex'; bs[0].textContent='Mandei bem!';
+    bs[1].style.display='inline-flex'; bs[1].textContent='Passo essa';
+  }
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function concluir(){
+  const box=document.getElementById('desafio');
+  const ef=box.dataset.ef;
+  box.classList.remove('on');
+  desafioAberto=false;
+  if(ef==='dobro'){
+    desenharPeoes();
+    document.getElementById('btnDado').disabled=false;
+    return;
+  }
+  if(ef!==''&&ef!==undefined){
+    const n=parseInt(ef,10);
+    if(!isNaN(n)){
+      pos[vez]=Math.max(0,Math.min(PLANO.length-1,pos[vez]+n));
+      desenharPeoes();
+      if(pos[vez]>=PLANO.length-1){ vencer(); return; }
+    }
+  }
+  passarVez();
+}
+function passarVez(){
+  vez = vez==='C' ? 'L' : 'C';
+  desenharPeoes();
+  document.getElementById('dado').textContent='?';
+  document.getElementById('btnDado').disabled=false;
+}
+function vencer(){
+  document.getElementById('dadoArea').style.display='none';
+  document.getElementById('desafio').classList.remove('on');
+  const v=document.getElementById('vitoria');
+  document.getElementById('vT').textContent=(vez==='C'?'Carol':'Lari')+' chegou primeiro!';
+  v.classList.add('on');
+  v.scrollIntoView({behavior:'smooth',block:'center'});
+}
+montarTab();
+</script>
+</body>
+</html>
