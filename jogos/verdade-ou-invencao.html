@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verdade ou Invenção</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;background:#FBF3E8;color:#382E29;padding:18px;line-height:1.5}
+.wrap{max-width:880px;margin:0 auto}
+h1{font-size:30px;letter-spacing:.5px;color:#382E29}
+.sub{color:#7A6A60;font-size:14px;margin-top:4px;margin-bottom:16px}
+.placar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.pl{flex:1;min-width:150px;border-radius:14px;padding:12px 14px;color:#fff}
+.pl.carol{background:#DF6E5B}
+.pl.lari{background:#7B5EA7}
+.pl .nome{font-size:13px;opacity:.9;letter-spacing:.5px;text-transform:uppercase}
+.pl .pt{font-size:26px;font-weight:bold}
+.pl.off{opacity:.45}
+.rod{background:#EFE2D2;border-radius:14px;padding:8px 14px;font-size:13px;color:#6B5B52;display:flex;align-items:center;justify-content:center;min-width:110px}
+.carta{background:#fff;border-radius:20px;padding:24px;box-shadow:0 6px 18px rgba(56,46,41,.10);border:1px solid #EADBC8}
+.vez{display:inline-block;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:5px 12px;border-radius:20px;color:#fff;margin-bottom:14px}
+.vez.carol{background:#DF6E5B}
+.vez.lari{background:#7B5EA7}
+.tema{font-size:25px;font-weight:bold;line-height:1.3;margin-bottom:12px}
+.virada{background:#FFF4DA;border-left:5px solid #E0A93B;border-radius:10px;padding:12px 14px;margin:14px 0;font-size:15px}
+.virada b{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#A87B1E;margin-bottom:3px}
+.dica{background:#F2F6EC;border-left:5px solid #7E9360;border-radius:10px;padding:12px 14px;margin:14px 0;font-size:15px}
+.dica b{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#5B6E41;margin-bottom:3px}
+.passo{margin-top:18px;padding-top:16px;border-top:1px dashed #E0D0BC}
+.passo h3{font-size:14px;letter-spacing:1px;text-transform:uppercase;color:#8A7668;margin-bottom:10px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button{font-family:inherit;font-size:15px;padding:12px 18px;border:none;border-radius:12px;background:#382E29;color:#fff;cursor:pointer;transition:transform .08s}
+button:active{transform:scale(.97)}
+button.sec{background:#fff;color:#382E29;border:2px solid #DDCBB6}
+button.g{background:#7E9360}
+button.o{background:#E0A93B;color:#382E29}
+button.p{background:#DF6E5B}
+button.u{background:#7B5EA7}
+button:disabled{opacity:.4;cursor:default}
+.palpite{display:flex;gap:10px;flex-wrap:wrap}
+.palpite button{flex:1;min-width:110px;font-size:17px;font-weight:bold}
+.perg{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.bola{width:16px;height:16px;border-radius:50%;background:#DDCBB6}
+.bola.on{background:#7E9360}
+.sugest{font-size:14px;color:#6B5B52;background:#F7EFE4;border-radius:10px;padding:10px 12px;margin-top:8px}
+.result{font-size:18px;font-weight:bold;margin-bottom:8px}
+.ganho{font-size:15px;color:#6B5B52}
+.timer{font-size:40px;font-weight:bold;text-align:center;color:#DF6E5B;margin:8px 0}
+.fim{text-align:center;padding:10px}
+.fim .big{font-size:28px;font-weight:bold;margin-bottom:8px}
+.lista{font-size:15px;color:#6B5B52;margin:14px 0;text-align:left}
+.lista li{margin:6px 0 6px 18px}
+.regras{margin-top:20px;background:#F7EFE4;border-radius:14px;padding:16px 18px;font-size:14px;color:#6B5B52}
+.regras h4{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#8A7668;margin-bottom:8px}
+.regras li{margin:5px 0 5px 18px}
+.rodape{text-align:center;font-size:12px;color:#A09086;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Verdade ou Invenção</h1>
+<div class="sub">Duas verdades e uma mentira. Quem conta tenta enganar, quem escuta tenta descobrir.</div>
+
+<div class="placar">
+  <div class="pl carol" id="plCarol"><div class="nome">Carol</div><div class="pt" id="ptCarol">0</div></div>
+  <div class="pl lari" id="plLari"><div class="nome">Lari</div><div class="pt" id="ptLari">0</div></div>
+  <div class="rod" id="rod">Rodada 1 de 8</div>
+</div>
+
+<div class="carta" id="carta"></div>
+
+<div class="regras">
+  <h4>Como joga</h4>
+  <ul>
+    <li>Quem conta fala <b>três coisas</b> sobre o tema da carta. Duas são verdade, uma é inventada.</li>
+    <li>Quem escuta pode fazer <b>duas perguntas</b> antes de palpitar. Perguntar é parte do jogo.</li>
+    <li>Depois escolhe qual era a invenção. Quem conta diz se acertou.</li>
+    <li>Todo mundo ganha ponto nas duas situações. Acertar vale mais, errar também vale.</li>
+  </ul>
+</div>
+
+<div class="rodape">Feito para Carol</div>
+</div>
+
+<script>
+const TEMAS=[
+ "Uma comida que você já provou",
+ "Um lugar onde você já esteve",
+ "Alguma coisa que você já perdeu",
+ "Um bicho que já chegou perto de você",
+ "Uma coisa que você sabe fazer bem",
+ "Algo que te dava medo quando você era pequena",
+ "Um presente que você já ganhou",
+ "Uma coisa engraçada que aconteceu na sua escola",
+ "Um filme ou uma série que você já assistiu",
+ "Uma música que você já cantou alto",
+ "Alguma coisa que você quebrou sem querer",
+ "Uma coisa que você já colecionou",
+ "Um apelido que alguém já te deu",
+ "Alguma coisa que você comprou com o seu dinheiro",
+ "Uma viagem que você já fez",
+ "Uma coisa que você tentou e não deu certo",
+ "Um sonho esquisito que você já teve",
+ "Alguma coisa que você já cozinhou",
+ "Uma matéria da escola que você acha difícil",
+ "Um jogo ou esporte que você já jogou",
+ "Uma festa de que você já participou",
+ "Uma coisa que você ensinou para alguém",
+ "Um dia em que você acordou muito cedo",
+ "O lugar da sua casa onde você mais fica",
+ "Uma coisa que alguém da sua família faz e você acha graça",
+ "Algo estranho que você já viu na rua",
+ "Uma brincadeira de quando você era menor",
+ "Uma comida que você não come de jeito nenhum",
+ "Uma vez em que você ajudou alguém",
+ "Uma coisa que você achou no chão",
+ "Um lugar para onde você quer muito ir",
+ "Uma coisa que você faz quando está entediada"
+];
+
+const VIRADAS=[
+ ["Rodada relâmpago","Conte as três coisas em 30 segundos. Use o cronômetro."],
+ ["Invertida","Agora são duas invenções e uma verdade. Quem escuta precisa achar a verdade."],
+ ["Frase curta","Cada uma das três pode ter só uma frase. Nada de explicar demais."],
+ ["Detalhe obrigatório","Cada uma das três precisa ter um lugar e uma pessoa dentro da história."],
+ ["Com ditado","Encaixe um ditado popular em uma das três, do jeito que fizer sentido."],
+ ["Perguntas liberadas","Quem escuta pode fazer quatro perguntas nesta rodada."],
+ ["Cara fechada","Quem conta não pode rir nem sorrir enquanto fala."],
+ ["Narração animada","Conte tudo com muita emoção na voz, as três do mesmo jeito."],
+ ["Sem pergunta","Nesta rodada quem escuta palpita direto, sem perguntar nada."],
+ ["Mão trocada","Quem escuta conta primeiro o que acha que vai ser a invenção. Depois quem conta fala."]
+];
+
+const DICAS_CONTA=[
+ "A invenção fica mais difícil de achar quando tem o mesmo tamanho das verdades.",
+ "Se você der muito detalhe só na inventada, entrega o jogo.",
+ "Conte as três com a mesma cara e a mesma voz.",
+ "Uma invenção perto da verdade engana mais que uma invenção absurda.",
+ "Se te perguntarem algo da inventada, responda rápido, sem travar.",
+ "Deixe a inventada no meio, não na última.",
+ "Nada de rir na hora de falar a inventada.",
+ "Use uma coisa que quase aconteceu com você."
+];
+
+const DICAS_ESCUTA=[
+ "Compare o tamanho das três. A que foge do padrão costuma ser a inventada.",
+ "Pergunte um detalhe pequeno: quem, onde, quando. Invenção tem pouco detalhe guardado.",
+ "Repare se uma delas não combina com o que você já sabe da pessoa.",
+ "Pergunte duas vezes a mesma coisa de um jeito diferente e veja se muda.",
+ "Histórias muito redondas também dão desconfiança.",
+ "Não vá na primeira impressão. Pense nas três antes de escolher.",
+ "Pergunte o que aconteceu depois. Invenção costuma não ter depois.",
+ "Se ficar na dúvida entre duas, pergunte algo que separe as duas."
+];
+
+const SUGEST=[
+ "Quem estava com você?",
+ "Onde isso aconteceu?",
+ "Quantos anos você tinha?",
+ "E depois, o que aconteceu?",
+ "Alguém mais viu?",
+ "Que dia da semana era?",
+ "Como você se sentiu na hora?",
+ "Você contou isso para alguém?",
+ "Tem foto disso?",
+ "Isso aconteceu uma vez só?"
+];
+
+const NOMES=["Carol","Lari"];
+const TOTAL=8;
+let pontos=[0,0], rodada=1, quemConta=0;
+let usadosT={}, usadosV={}, cartaAtual=null, perguntas=0, maxPerg=2, cron=null;
+
+function sorteia(arr,usados){
+  const livres=arr.map((_,i)=>i).filter(i=>!usados[i]);
+  if(!livres.length){ for(const k in usados) delete usados[k]; return sorteia(arr,usados); }
+  const i=livres[Math.floor(Math.random()*livres.length)];
+  usados[i]=1; return i;
+}
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function atualizaPlacar(){
+  document.getElementById('ptCarol').textContent=pontos[0];
+  document.getElementById('ptLari').textContent=pontos[1];
+  document.getElementById('plCarol').className='pl carol'+(quemConta===0?'':' off');
+  document.getElementById('plLari').className='pl lari'+(quemConta===1?'':' off');
+  document.getElementById('rod').textContent=rodada>TOTAL?'Fim do baralho':'Rodada '+rodada+' de '+TOTAL;
+}
+
+function novaRodada(){
+  if(cron){ clearInterval(cron); cron=null; }
+  const t=sorteia(TEMAS,usadosT);
+  const temVirada=Math.random()<0.45;
+  const v=temVirada?VIRADAS[sorteia(VIRADAS,usadosV)]:null;
+  cartaAtual={tema:TEMAS[t],virada:v};
+  perguntas=0;
+  maxPerg=2;
+  if(v && v[0]==='Perguntas liberadas') maxPerg=4;
+  if(v && v[0]==='Sem pergunta') maxPerg=0;
+  atualizaPlacar();
+  desenhaCarta();
+}
+
+function desenhaCarta(){
+  const q=quemConta, e=1-q;
+  let h='<div class="vez '+(q===0?'carol':'lari')+'">Quem conta: '+NOMES[q]+'</div>';
+  h+='<div class="tema">'+esc(cartaAtual.tema)+'</div>';
+  if(cartaAtual.virada){
+    h+='<div class="virada"><b>Virada da rodada</b>'+esc(cartaAtual.virada[1])+'</div>';
+  }
+  h+='<div class="dica"><b>Dica para '+NOMES[q]+', que conta</b>'+esc(pick(DICAS_CONTA))+'</div>';
+  h+='<div class="dica"><b>Dica para '+NOMES[e]+', que escuta</b>'+esc(pick(DICAS_ESCUTA))+'</div>';
+
+  if(cartaAtual.virada && cartaAtual.virada[0]==='Rodada relâmpago'){
+    h+='<div class="passo"><h3>Cronômetro</h3><div class="timer" id="tmr">30</div><div class="btns"><button class="o" onclick="comecaCron()">Começar os 30 segundos</button></div></div>';
+  }
+
+  if(maxPerg>0){
+    h+='<div class="passo"><h3>Perguntas de '+NOMES[e]+'</h3><div class="perg" id="bolas">'+bolasHTML()+'</div>';
+    h+='<div class="btns"><button class="sec" onclick="fazPergunta()" id="btnPerg">Usei uma pergunta</button></div>';
+    h+='<div class="sugest" id="sug">Ideia de pergunta: '+esc(pick(SUGEST))+'</div></div>';
+  }
+
+  h+='<div class="passo"><h3>Palpite de '+NOMES[e]+'</h3><div class="palpite">';
+  h+='<button class="sec" onclick="palpitou()">Foi a primeira</button>';
+  h+='<button class="sec" onclick="palpitou()">Foi a segunda</button>';
+  h+='<button class="sec" onclick="palpitou()">Foi a terceira</button>';
+  h+='</div></div>';
+  document.getElementById('carta').innerHTML=h;
+}
+
+function bolasHTML(){
+  let s='';
+  for(let i=0;i<maxPerg;i++) s+='<div class="bola'+(i<perguntas?' on':'')+'"></div>';
+  s+='<span style="font-size:13px;color:#6B5B52">'+perguntas+' de '+maxPerg+'</span>';
+  return s;
+}
+
+function fazPergunta(){
+  if(perguntas>=maxPerg) return;
+  perguntas++;
+  document.getElementById('bolas').innerHTML=bolasHTML();
+  document.getElementById('sug').innerHTML='Ideia de pergunta: '+esc(pick(SUGEST));
+  if(perguntas>=maxPerg) document.getElementById('btnPerg').disabled=true;
+}
+
+function comecaCron(){
+  if(cron) clearInterval(cron);
+  let s=30;
+  const el=document.getElementById('tmr');
+  el.textContent=s;
+  cron=setInterval(function(){
+    s--; el.textContent=s>0?s:'Tempo!';
+    if(s<=0){ clearInterval(cron); cron=null; }
+  },1000);
+}
+
+function palpitou(){
+  const q=quemConta, e=1-q;
+  let h='<div class="vez '+(e===0?'carol':'lari')+'">Palpite de '+NOMES[e]+' na mesa</div>';
+  h+='<div class="tema">E aí, '+NOMES[q]+'? Era essa mesmo?</div>';
+  h+='<div class="passo"><h3>Quem contou responde</h3><div class="btns">';
+  h+='<button class="g" onclick="resolve(true)">Acertou, era essa</button>';
+  h+='<button class="o" onclick="resolve(false)">Não era essa</button>';
+  h+='</div></div>';
+  document.getElementById('carta').innerHTML=h;
+}
+
+function resolve(acertou){
+  const q=quemConta, e=1-q;
+  if(acertou){ pontos[e]+=10; pontos[q]+=3; }
+  else { pontos[q]+=8; pontos[e]+=4; }
+  let h='<div class="vez '+(e===0?'carol':'lari')+'">Resultado da rodada '+rodada+'</div>';
+  h+='<div class="result">'+(acertou?NOMES[e]+' descobriu a invenção.':NOMES[q]+' conseguiu enganar '+NOMES[e]+'.')+'</div>';
+  h+='<div class="ganho">'+(acertou
+     ? NOMES[e]+' ganhou 10 pontos e '+NOMES[q]+' ganhou 3 por ter contado bem.'
+     : NOMES[q]+' ganhou 8 pontos e '+NOMES[e]+' ganhou 4 pelas perguntas.')+'</div>';
+  h+='<div class="dica" style="margin-top:16px"><b>Combinado</b>Antes da próxima carta, quem contou revela qual era a invenção e conta qual das verdades foi a mais difícil de acreditar.</div>';
+  h+='<div class="passo"><div class="btns">';
+  if(rodada>=TOTAL) h+='<button onclick="fim()">Ver o fechamento</button>';
+  else h+='<button onclick="proxima()">Próxima carta</button>';
+  h+='<button class="sec" onclick="fim()">Encerrar aqui</button>';
+  h+='</div></div>';
+  document.getElementById('carta').innerHTML=h;
+  atualizaPlacar();
+}
+
+function proxima(){
+  rodada++;
+  quemConta=1-quemConta;
+  novaRodada();
+}
+
+function fim(){
+  if(cron){ clearInterval(cron); cron=null; }
+  const juntos=pontos[0]+pontos[1];
+  let h='<div class="fim">';
+  h+='<div class="big">Baralho fechado</div>';
+  h+='<div class="ganho">Carol fez '+pontos[0]+' pontos e Lari fez '+pontos[1]+'. Juntas, '+juntos+'.</div>';
+  h+='<ul class="lista">';
+  h+='<li>Qual foi a invenção mais bem contada da partida?</li>';
+  h+='<li>Qual pergunta ajudou mais a descobrir?</li>';
+  h+='<li>Teve alguma verdade que parecia mentira?</li>';
+  h+='<li>Fora do jogo, dá para perceber quando alguém está contando uma história esticada?</li>';
+  h+='</ul>';
+  h+='<div class="btns" style="justify-content:center"><button class="p" onclick="reinicia()">Jogar de novo</button></div>';
+  h+='</div>';
+  document.getElementById('carta').innerHTML=h;
+  document.getElementById('rod').textContent='Fim do baralho';
+}
+
+function reinicia(){
+  pontos=[0,0]; rodada=1; quemConta=0; usadosT={}; usadosV={};
+  novaRodada();
+}
+
+novaRodada();
+</script>
+</body>
+</html>
