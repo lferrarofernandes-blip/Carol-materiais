@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Observação em casa</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Helvetica,Arial,sans-serif;background:#FBF7F1;color:#3B3530;padding:20px 16px;line-height:1.55}
+.wrap{max-width:720px;margin:0 auto}
+header{border-bottom:3px solid #C06848;padding-bottom:14px;margin-bottom:20px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:29px;font-weight:normal;color:#C06848;letter-spacing:.3px}
+.prof{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#6B7245;margin-bottom:6px}
+.intro{background:#fff;border-left:5px solid #6B7245;border-radius:0 12px 12px 0;padding:16px 18px;margin-bottom:22px;font-size:15px}
+.intro p{margin-bottom:8px}
+.intro p:last-child{margin-bottom:0}
+.campos{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.campo{flex:1;min-width:220px}
+label.mini{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#8A7F74;margin-bottom:4px}
+input[type=text],textarea{width:100%;font-family:inherit;font-size:15px;padding:10px 12px;border:1.5px solid #E2D7C8;border-radius:10px;background:#fff;color:#3B3530}
+textarea{min-height:62px;resize:vertical}
+input[type=text]:focus,textarea:focus{outline:none;border-color:#C06848}
+.item{background:#fff;border:1px solid #EADFD0;border-radius:14px;padding:18px;margin-bottom:14px}
+.num{display:inline-block;width:26px;height:26px;border-radius:50%;background:#6B7245;color:#fff;font-size:14px;font-weight:bold;text-align:center;line-height:26px;margin-right:8px}
+.perg{font-size:16px;margin-bottom:14px}
+.ops{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.op{flex:1;min-width:130px}
+.op input{position:absolute;opacity:0;pointer-events:none}
+.op span{display:block;text-align:center;font-size:14px;padding:10px 8px;border:1.5px solid #E2D7C8;border-radius:10px;cursor:pointer;background:#FDFBF8}
+.op input:checked + span{background:#C06848;border-color:#C06848;color:#fff}
+.sec{margin:28px 0 14px;font-family:Georgia,serif;font-size:20px;color:#C06848;border-bottom:1px solid #EADFD0;padding-bottom:6px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+button{font-family:inherit;font-size:16px;padding:14px 20px;border:none;border-radius:12px;background:#C06848;color:#fff;cursor:pointer;flex:1;min-width:190px}
+button.alt{background:#fff;color:#3B3530;border:2px solid #E2D7C8}
+.aviso{font-size:13px;color:#8A7F74;margin-top:14px;text-align:center}
+.saida{margin-top:18px;display:none}
+.saida textarea{min-height:220px;font-size:13px;font-family:Consolas,Menlo,monospace}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid #EADFD0;font-size:12px;color:#8A7F74;text-align:center}
+@media print{
+ body{background:#fff;padding:0}
+ .btns,.aviso,.saida{display:none}
+ .item{break-inside:avoid;border:1px solid #ccc}
+ .op span{background:#fff}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="prof">Fonoaudiologia</div>
+  <h1>Observação em casa</h1>
+</header>
+
+<div class="intro">
+  <p>Estas perguntas são sobre situações do dia a dia, em casa ou com outras pessoas da família. Não existe resposta certa nem errada, e não é uma prova para Carol.</p>
+  <p>Se alguma coisa não aconteceu, marcar <b>não aconteceu</b> ajuda tanto quanto marcar que aconteceu. O exemplo é a parte mais útil, mesmo que seja curtinho.</p>
+  <p>Pode responder aos poucos e enviar quando terminar.</p>
+</div>
+
+<div class="campos">
+  <div class="campo">
+    <label class="mini">Quem respondeu</label>
+    <input type="text" id="quem" placeholder="Nome">
+  </div>
+  <div class="campo">
+    <label class="mini">Período observado</label>
+    <input type="text" id="periodo" placeholder="Ex.: dezembro e janeiro">
+  </div>
+</div>
+
+<div class="sec">O que você observou</div>
+<div id="itens"></div>
+
+<div class="sec">Para escrever com suas palavras</div>
+<div class="item">
+  <div class="perg"><span class="num">6</span>Teve alguma situação com outras pessoas, primos, amigos ou vizinhos, em que você achou que Carol se saiu bem na conversa?</div>
+  <textarea id="abertaA" placeholder="Pode contar como foi"></textarea>
+</div>
+<div class="item">
+  <div class="perg"><span class="num">7</span>Tem alguma coisa na comunicação dela que ainda te preocupa?</div>
+  <textarea id="abertaB" placeholder="Pode escrever à vontade"></textarea>
+</div>
+
+<div class="btns">
+  <button onclick="gerar()">Gerar respostas para enviar</button>
+  <button class="alt" onclick="window.print()">Imprimir em branco</button>
+</div>
+<div class="aviso">Nada do que você escrever aqui é enviado sozinho. O texto aparece abaixo para você copiar e mandar por mensagem.</div>
+
+<div class="saida" id="saida">
+  <label class="mini">Copie este texto e envie</label>
+  <textarea id="txt" readonly></textarea>
+  <div class="btns"><button onclick="copiar()" id="btnCop">Copiar texto</button></div>
+</div>
+
+<footer>
+  Larissa Ferraro Reis Fernandes<br>Fonoaudióloga · CRFa 4-12838-5
+</footer>
+</div>
+
+<script>
+const ITENS=[
+ "Carol perguntou o que a pessoa quis dizer quando não entendeu alguma coisa, em vez de ficar quieta ou responder outra coisa.",
+ "Carol percebeu sozinha que alguém estava brincando ou falando de um jeito irônico.",
+ "Carol entendeu um pedido feito de forma indireta, do tipo estou com as mãos ocupadas ou está um calor aqui.",
+ "Carol usou algum ditado ou expressão popular numa conversa, por conta própria.",
+ "Carol ficou chateada com uma frase que não tinha intenção de magoar."
+];
+const ESCALA=["Não aconteceu","Aconteceu uma vez","Algumas vezes","Com frequência"];
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+(function(){
+  let h='';
+  ITENS.forEach(function(t,i){
+    h+='<div class="item"><div class="perg"><span class="num">'+(i+1)+'</span>'+esc(t)+'</div><div class="ops">';
+    ESCALA.forEach(function(e,j){
+      h+='<label class="op"><input type="radio" name="i'+i+'" value="'+esc(e)+'"><span>'+esc(e)+'</span></label>';
+    });
+    h+='</div><label class="mini">Se aconteceu, me conte um exemplo</label><textarea id="ex'+i+'" placeholder="Pode ser bem curtinho"></textarea></div>';
+  });
+  document.getElementById('itens').innerHTML=h;
+})();
+
+function val(nome){
+  const r=document.querySelector('input[name="'+nome+'"]:checked');
+  return r?r.value:'não respondido';
+}
+
+function gerar(){
+  let t='OBSERVAÇÃO EM CASA, CAROL\n';
+  t+='Respondido por: '+(document.getElementById('quem').value||'não informado')+'\n';
+  t+='Período: '+(document.getElementById('periodo').value||'não informado')+'\n';
+  t+='\n';
+  ITENS.forEach(function(item,i){
+    t+=(i+1)+'. '+item+'\n';
+    t+='Resposta: '+val('i'+i)+'\n';
+    const ex=document.getElementById('ex'+i).value.trim();
+    if(ex) t+='Exemplo: '+ex+'\n';
+    t+='\n';
+  });
+  const a=document.getElementById('abertaA').value.trim();
+  const b=document.getElementById('abertaB').value.trim();
+  t+='6. Situação em que ela se saiu bem:\n'+(a||'não respondido')+'\n\n';
+  t+='7. O que ainda preocupa:\n'+(b||'não respondido')+'\n';
+  document.getElementById('txt').value=t;
+  document.getElementById('saida').style.display='block';
+  document.getElementById('saida').scrollIntoView({behavior:'smooth'});
+}
+
+function copiar(){
+  const el=document.getElementById('txt');
+  el.removeAttribute('readonly');
+  el.select();
+  el.setSelectionRange(0,999999);
+  let ok=false;
+  try{ ok=document.execCommand('copy'); }catch(e){ ok=false; }
+  el.setAttribute('readonly','readonly');
+  if(navigator.clipboard && !ok){
+    navigator.clipboard.writeText(el.value).then(function(){ aviso('Texto copiado'); },function(){ aviso('Selecione o texto e copie na mão'); });
+  } else {
+    aviso(ok?'Texto copiado':'Selecione o texto e copie na mão');
+  }
+}
+function aviso(m){ document.getElementById('btnCop').textContent=m; setTimeout(function(){ document.getElementById('btnCop').textContent='Copiar texto'; },2500); }
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caderninho de Detetive</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;background:#F3F0FA;color:#2F2A3A;padding:18px 14px;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:30px;color:#5B4A9E;letter-spacing:.5px}
+.sub{color:#726A86;font-size:14px;margin:4px 0 18px}
+.como{background:#fff;border:1px solid #E0DAF0;border-radius:16px;padding:16px 18px;margin-bottom:20px;font-size:15px}
+.como h3{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#5B4A9E;margin-bottom:8px}
+.como li{margin:6px 0 6px 18px}
+.ficha{background:#fff;border:1px solid #E0DAF0;border-radius:16px;padding:18px;margin-bottom:14px;position:relative}
+.ficha .cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.ficha .tit{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#9088A6}
+.x{background:none;border:none;color:#B4A9C9;font-size:13px;cursor:pointer;padding:4px 8px;flex:0 0 auto;min-width:0}
+label.mini{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#8A81A0;margin:10px 0 4px}
+input[type=text],textarea{width:100%;font-family:inherit;font-size:15px;padding:10px 12px;border:1.5px solid #E0DAF0;border-radius:10px;background:#FCFBFF;color:#2F2A3A}
+textarea{min-height:54px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:#5B4A9E}
+.semMisterio{display:flex;gap:10px;align-items:flex-start;background:#EDF6EF;border-left:5px solid #5E8A62;border-radius:0 10px 10px 0;padding:12px 14px;margin:12px 0;font-size:14px}
+.semMisterio input{width:20px;height:20px;flex:0 0 20px;margin-top:2px;accent-color:#5E8A62}
+.comoDesc{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.comoDesc label{flex:1;min-width:140px}
+.comoDesc input{position:absolute;opacity:0;pointer-events:none}
+.comoDesc span{display:block;text-align:center;font-size:14px;padding:9px 8px;border:1.5px solid #E0DAF0;border-radius:10px;cursor:pointer;background:#FCFBFF}
+.comoDesc input:checked + span{background:#5B4A9E;border-color:#5B4A9E;color:#fff}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{font-family:inherit;font-size:16px;padding:13px 18px;border:none;border-radius:12px;background:#5B4A9E;color:#fff;cursor:pointer;flex:1;min-width:170px}
+button.alt{background:#fff;color:#2F2A3A;border:2px solid #E0DAF0}
+button.coral{background:#DF6E5B}
+.nota{font-size:13px;color:#8A81A0;text-align:center;margin-top:12px}
+.saida{display:none;margin-top:16px}
+.saida textarea{min-height:200px;font-size:13px;font-family:Consolas,Menlo,monospace}
+.vazio{text-align:center;color:#8A81A0;font-size:14px;padding:20px}
+footer{text-align:center;font-size:12px;color:#A49AB8;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Caderninho de Detetive</h1>
+<div class="sub">Para anotar os casos da vida real, aqueles que acontecem fora da sessão.</div>
+
+<div class="como">
+  <h3>Como usar</h3>
+  <ul>
+    <li>Quando alguém falar alguma coisa e você ficar na dúvida do que a pessoa quis dizer, abre aqui e anota.</li>
+    <li>Não precisa ser caso grave nem complicado. Pode ser bobo.</li>
+    <li>Três ou quatro casos nas férias inteiras já está ótimo. Não é tarefa de todo dia.</li>
+    <li>Tem caso que não tem mistério nenhum, a pessoa falou o que queria dizer e pronto. Esse tipo também conta, e tem um lugar para marcar isso.</li>
+    <li>Você escolhe o que mostrar. O que você anotar fica guardado só neste aparelho até você mandar.</li>
+  </ul>
+</div>
+
+<div id="fichas"></div>
+
+<div class="btns">
+  <button onclick="addFicha()">Novo caso</button>
+  <button class="alt" onclick="gerar()">Gerar texto para mandar</button>
+</div>
+<div class="nota">As anotações ficam salvas neste aparelho. Se trocar de celular ou limpar o navegador, elas somem.</div>
+
+<div class="saida" id="saida">
+  <label class="mini">Copie e mande para Lari</label>
+  <textarea id="txt" readonly></textarea>
+  <div class="btns">
+    <button class="coral" onclick="copiar()" id="btnCop">Copiar texto</button>
+    <button class="alt" onclick="limpar()">Apagar tudo e começar de novo</button>
+  </div>
+</div>
+
+<footer>Feito para Carol</footer>
+</div>
+
+<script>
+const CHAVE='caderninho_detetive_carol';
+let dados=[];
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function carrega(){
+  try{
+    const b=localStorage.getItem(CHAVE);
+    if(b) dados=JSON.parse(b);
+  }catch(e){ dados=[]; }
+  if(!Array.isArray(dados)) dados=[];
+  if(!dados.length) dados=[novo()];
+}
+function salva(){
+  try{ localStorage.setItem(CHAVE,JSON.stringify(dados)); }catch(e){}
+}
+function novo(){
+  return {quando:'',frase:'',achei:'',real:'',sem:false,como:''};
+}
+
+function addFicha(){
+  dados.push(novo());
+  salva(); desenha();
+  const el=document.querySelectorAll('.ficha');
+  if(el.length) el[el.length-1].scrollIntoView({behavior:'smooth',block:'center'});
+}
+function remove(i){
+  dados.splice(i,1);
+  if(!dados.length) dados=[novo()];
+  salva(); desenha();
+}
+function campo(i,k,v){
+  dados[i][k]=v;
+  salva();
+}
+
+const COMOS=["Perguntei","Vi a cara da pessoa","Alguém me contou","Fui percebendo depois"];
+
+function desenha(){
+  let h='';
+  dados.forEach(function(d,i){
+    h+='<div class="ficha"><div class="cab"><div class="tit">Caso '+(i+1)+'</div>';
+    h+='<button class="x" onclick="remove('+i+')">apagar este caso</button></div>';
+    h+='<label class="mini">Quando foi</label>';
+    h+='<input type="text" value="'+esc(d.quando)+'" placeholder="Ex.: terça, na casa da minha avó" oninput="campo('+i+',\'quando\',this.value)">';
+    h+='<label class="mini">O que a pessoa falou</label>';
+    h+='<textarea placeholder="A frase, do jeito que você lembra" oninput="campo('+i+',\'frase\',this.value)">'+esc(d.frase)+'</textarea>';
+    h+='<label class="mini">O que eu achei que ela quis dizer</label>';
+    h+='<textarea placeholder="Sua primeira impressão" oninput="campo('+i+',\'achei\',this.value)">'+esc(d.achei)+'</textarea>';
+    h+='<div class="semMisterio"><input type="checkbox" '+(d.sem?'checked':'')+' onchange="campo('+i+',\'sem\',this.checked)"><div>Era exatamente o que a pessoa falou. Não tinha nada escondido.</div></div>';
+    h+='<label class="mini">O que era de verdade</label>';
+    h+='<textarea placeholder="Se descobriu depois, escreve aqui. Se não descobriu, pode deixar em branco" oninput="campo('+i+',\'real\',this.value)">'+esc(d.real)+'</textarea>';
+    h+='<label class="mini">Como eu descobri</label><div class="comoDesc">';
+    COMOS.forEach(function(c){
+      h+='<label><input type="radio" name="como'+i+'" '+(d.como===c?'checked':'')+' onchange="campo('+i+',\'como\',\''+c+'\')"><span>'+esc(c)+'</span></label>';
+    });
+    h+='</div></div>';
+  });
+  document.getElementById('fichas').innerHTML=h;
+}
+
+function gerar(){
+  let t='CADERNINHO DE DETETIVE, CAROL\n\n';
+  let n=0;
+  dados.forEach(function(d){
+    if(!d.frase.trim() && !d.achei.trim() && !d.real.trim()) return;
+    n++;
+    t+='CASO '+n+'\n';
+    if(d.quando.trim()) t+='Quando: '+d.quando+'\n';
+    if(d.frase.trim()) t+='A pessoa falou: '+d.frase+'\n';
+    if(d.achei.trim()) t+='Eu achei que era: '+d.achei+'\n';
+    if(d.sem) t+='Era exatamente o que ela falou, sem nada escondido.\n';
+    if(d.real.trim()) t+='Era de verdade: '+d.real+'\n';
+    if(d.como) t+='Como descobri: '+d.como+'\n';
+    t+='\n';
+  });
+  if(!n) t+='Nenhum caso anotado ainda.\n';
+  document.getElementById('txt').value=t;
+  document.getElementById('saida').style.display='block';
+  document.getElementById('saida').scrollIntoView({behavior:'smooth'});
+}
+
+function copiar(){
+  const el=document.getElementById('txt');
+  el.removeAttribute('readonly');
+  el.select(); el.setSelectionRange(0,999999);
+  let ok=false;
+  try{ ok=document.execCommand('copy'); }catch(e){ ok=false; }
+  el.setAttribute('readonly','readonly');
+  if(navigator.clipboard && !ok){
+    navigator.clipboard.writeText(el.value).then(function(){ aviso('Copiado'); },function(){ aviso('Selecione e copie na mão'); });
+  } else { aviso(ok?'Copiado':'Selecione e copie na mão'); }
+}
+function aviso(m){ const b=document.getElementById('btnCop'); b.textContent=m; setTimeout(function(){ b.textContent='Copiar texto'; },2500); }
+
+function limpar(){
+  dados=[novo()]; salva(); desenha();
+  document.getElementById('saida').style.display='none';
+}
+
+carrega(); desenha();
+</script>
+</body>
+</html>
