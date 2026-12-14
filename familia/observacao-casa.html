@@ -90,7 +90,11 @@ footer{margin-top:30px;padding-top:14px;border-top:1px solid #EADFD0;font-size:1
 <div class="saida" id="saida">
   <label class="mini">Copie este texto e envie</label>
   <textarea id="txt" readonly></textarea>
-  <div class="btns"><button onclick="copiar()" id="btnCop">Copiar texto</button></div>
+  <div class="btns">
+    <button onclick="enviarZap()">Enviar pelo WhatsApp</button>
+    <button class="alt" onclick="copiar()" id="btnCop">Copiar texto</button>
+  </div>
+  <div class="aviso">O botão do WhatsApp abre o aplicativo com o texto pronto. Basta escolher a conversa e enviar.</div>
 </div>
 
 <footer>
@@ -146,6 +150,11 @@ function gerar(){
   document.getElementById('txt').value=t;
   document.getElementById('saida').style.display='block';
   document.getElementById('saida').scrollIntoView({behavior:'smooth'});
+}
+
+function enviarZap(){
+  const t=document.getElementById('txt').value;
+  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 }
 
 function copiar(){
