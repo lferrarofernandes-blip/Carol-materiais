@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adivinha Quem Falou</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;background:#FFF6F2;color:#3A2F2E;padding:18px 14px;line-height:1.5}
+.wrap{max-width:800px;margin:0 auto}
+h1{font-size:29px;color:#C9552F;letter-spacing:.5px}
+.sub{color:#8A7470;font-size:14px;margin:4px 0 16px}
+.turma{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.pessoa{flex:1;min-width:160px;background:#fff;border:1px solid #F0DDD4;border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center}
+.ava{width:38px;height:38px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:bold;flex:0 0 38px}
+.pessoa .nome{font-size:15px;font-weight:bold}
+.pessoa .jeito{font-size:12.5px;color:#8A7470;line-height:1.35}
+.topo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.pt{background:#C9552F;color:#fff;border-radius:20px;padding:7px 16px;font-size:13px;letter-spacing:1px;text-transform:uppercase}
+.cont{background:#F3E4DC;color:#7A635D;border-radius:20px;padding:7px 16px;font-size:13px}
+.card{background:#fff;border-radius:20px;padding:24px;box-shadow:0 6px 18px rgba(58,47,46,.09);border:1px solid #F0DDD4}
+.balao{background:#F7EFEA;border-radius:4px 18px 18px 18px;padding:20px;font-size:21px;line-height:1.5;margin-bottom:6px}
+.pergunta{font-size:14px;color:#8A7470;margin:14px 0 10px;letter-spacing:.3px}
+.ops{display:flex;gap:10px;flex-wrap:wrap}
+.ops button{flex:1;min-width:150px;font-size:16px;font-weight:bold}
+button{font-family:inherit;font-size:15px;padding:13px 16px;border:none;border-radius:12px;background:#3A2F2E;color:#fff;cursor:pointer;transition:transform .08s}
+button:active{transform:scale(.97)}
+button.sec{background:#fff;color:#3A2F2E;border:2px solid #EBD8CE}
+button.ouro{background:#E8A33B;color:#3A2F2E}
+button.coral{background:#C9552F}
+button:disabled{opacity:.4;cursor:default}
+.dica{display:none;margin-top:14px;background:#FFF4DF;border-left:5px solid #E8A33B;border-radius:0 12px 12px 0;padding:13px 15px;font-size:15px}
+.dica b{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#A1731A;margin-bottom:3px}
+.resp{margin-top:16px;padding-top:16px;border-top:1px dashed #EBD8CE}
+.veredito{font-size:19px;font-weight:bold;margin-bottom:8px}
+.porque{background:#F1F5EE;border-left:5px solid #7D9460;border-radius:0 12px 12px 0;padding:13px 15px;font-size:15px}
+.porque b{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#5A6F40;margin-bottom:3px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.fim{text-align:center;padding:14px}
+.fim .big{font-size:27px;font-weight:bold;color:#C9552F;margin-bottom:8px}
+.lista{text-align:left;font-size:15px;color:#7A635D;margin:14px 0}
+.lista li{margin:6px 0 6px 18px}
+.inverso{display:none;margin-top:16px;background:#F3EDF7;border-left:5px solid #6E5A8E;border-radius:0 12px 12px 0;padding:14px 16px;font-size:16px}
+.inverso b{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#56447A;margin-bottom:4px}
+footer{text-align:center;font-size:12px;color:#B5A39E;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Adivinha Quem Falou</h1>
+<div class="sub">Quatro pessoas, quatro jeitos bem diferentes de falar. A frase aparece, você descobre de quem é.</div>
+
+<div class="turma" id="turma"></div>
+
+<div class="topo">
+  <div class="pt" id="placar">0 pontos</div>
+  <div class="cont" id="cont">Frase 1 de 24</div>
+</div>
+
+<div class="card" id="card"></div>
+
+<footer>Feito para Carol</footer>
+</div>
+
+<script>
+const TURMA=[
+ {n:"Nando",cor:"#C9552F",jeito:"Exagera tudo. Nada é mais ou menos, é sempre o melhor ou o pior do mundo."},
+ {n:"Bel",cor:"#6E5A8E",jeito:"Fala pouquíssimo. Resposta curta e seca, mas nem por isso está brava."},
+ {n:"Tita",cor:"#2F7D7A",jeito:"Faz piada de tudo. Quando algo dá errado, ela fala o contrário do que sente."},
+ {n:"Rui",cor:"#7D9460",jeito:"Educadíssimo. Nunca pede nada direto, sempre dá uma volta antes."}
+];
+
+const FRASES=[
+ {q:"Nando",f:"Cara, essa foi a pior aula da história da humanidade.",d:"Repara no tamanho do exagero.",p:"Pior da história da humanidade é bem mais do que uma aula chata. Esse é o jeito de Nando."},
+ {q:"Bel",f:"Tô bem.",d:"Repara em quantas palavras tem a frase.",p:"Duas palavras e ponto final. Bel responde assim mesmo quando está bem de verdade."},
+ {q:"Tita",f:"Que sorte a minha, dois trabalhos para o mesmo dia.",d:"Será que ela acha isso sorte mesmo?",p:"Ninguém acha sorte receber dois trabalhos. Ela falou o contrário do que sente, que é o jeito de Tita."},
+ {q:"Rui",f:"Será que alguém poderia me ajudar aqui, se não for incômodo?",d:"Repara em quantas voltas a frase dá.",p:"Ele quer ajuda, mas pede dando três voltas antes. Esse é Rui."},
+ {q:"Nando",f:"Eu esperei umas três horas. Tá, foi uns vinte minutos.",d:"Compare o começo e o fim da frase.",p:"Começou enorme e depois voltou atrás. Exagero primeiro, verdade depois: Nando."},
+ {q:"Bel",f:"Pode ser.",d:"Frase de quantas palavras?",p:"Resposta mínima. Com Bel, isso não quer dizer que ela não queira, é só o jeito dela."},
+ {q:"Tita",f:"Amei acordar cedo no sábado, era o meu sonho.",d:"Alguém sonha com isso?",p:"É o contrário do que ela sente. Ironia leve, jeito de Tita."},
+ {q:"Rui",f:"Desculpa, você se importaria de abaixar um pouquinho o som?",d:"Tem pedido escondido aqui?",p:"Pedido educado e indireto, com desculpa antes e diminutivo no meio. Rui."},
+ {q:"Nando",f:"Se eu andar mais um metro eu morro.",d:"Isso é literal?",p:"Ninguém morre de andar um metro. Exagero puro, de Nando."},
+ {q:"Bel",f:"Foi ok.",d:"Duas palavras dizem tudo?",p:"Bel resume o dia inteiro em duas palavras. Não é desinteresse, é o estilo dela."},
+ {q:"Tita",f:"O ônibus passou reto na minha frente, mas tudo bem, fazia parte do plano.",d:"Fazia parte do plano mesmo?",p:"Claro que não fazia. Ela brinca com o que deu errado, que é como Tita lida."},
+ {q:"Rui",f:"Eu não ia nem pedir, mas acabou minha caneta.",d:"Ele pediu alguma coisa?",p:"Não pediu com todas as letras, mas é um pedido. Esse rodeio é de Rui."},
+ {q:"Nando",f:"Esse bolo é o melhor que já fizeram no planeta inteiro.",d:"No planeta inteiro?",p:"Elogio em tamanho gigante. É assim que Nando fala quando gosta de algo."},
+ {q:"Bel",f:"Deu.",d:"Uma palavra só.",p:"Bel encerra assunto em uma palavra. Com ela, curto não quer dizer bravo."},
+ {q:"Tita",f:"Perdi a chave e o ônibus, meu dia está redondinho.",d:"Redondo de bom ou de ruim?",p:"Ela chama de redondo um dia que deu tudo errado. Humor para aguentar, jeito de Tita."},
+ {q:"Rui",f:"Se você estiver indo para lá de qualquer forma, eu posso ir junto?",d:"Por que tanta condição antes?",p:"Ele põe condição antes de pedir para não dar trabalho a ninguém. Rui de novo."},
+ {q:"Nando",f:"Essa prova acabou comigo para sempre.",d:"Para sempre é muito tempo.",p:"Para sempre é tamanho de Nando. Foi ruim, mas não foi para sempre."},
+ {q:"Bel",f:"Acho que sim.",d:"Repara no tamanho.",p:"Três palavras, sem detalhe nenhum. Bel."},
+ {q:"Tita",f:"Nossa, adorei a fila do banco, pena que acabou rápido.",d:"Pena que acabou?",p:"Ninguém adora fila de banco. O contrário do que sente, que é a marca de Tita."},
+ {q:"Rui",f:"Não quero atrapalhar, mas você teria um minutinho?",d:"Começa pedindo desculpa de quê?",p:"Avisa que não quer atrapalhar antes de qualquer coisa. Rui."},
+ {q:"Nando",f:"Eu nunca, mas nunca mesmo, vi nada parecido com isso.",d:"Nunca mesmo?",p:"Repetiu o nunca para aumentar. Exagero é a assinatura de Nando."},
+ {q:"Bel",f:"Não precisa.",d:"Curta demais?",p:"Bel recusa em duas palavras, sem explicar. É só o estilo dela."},
+ {q:"Tita",f:"Que maravilha, choveu bem no dia do passeio.",d:"Maravilha mesmo?",p:"Fala maravilha para o que estragou o passeio. Tita."},
+ {q:"Rui",f:"Eu até comeria, mas só se sobrar para alguém.",d:"Ele quer ou não quer?",p:"Ele quer, mas deixa a vontade dele por último. Educação em excesso, jeito de Rui."}
+];
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function cor(nome){ for(var i=0;i<TURMA.length;i++) if(TURMA[i].n===nome) return TURMA[i].cor; return "#3A2F2E"; }
+
+(function(){
+  var h='';
+  TURMA.forEach(function(p){
+    h+='<div class="pessoa"><div class="ava" style="background:'+p.cor+'">'+esc(p.n.charAt(0))+'</div>';
+    h+='<div><div class="nome">'+esc(p.n)+'</div><div class="jeito">'+esc(p.jeito)+'</div></div></div>';
+  });
+  document.getElementById('turma').innerHTML=h;
+})();
+
+var ordem=FRASES.map(function(_,i){ return i; }).sort(function(){ return Math.random()-0.5; });
+var k=0, pontos=0;
+
+function desenha(){
+  var it=FRASES[ordem[k]];
+  document.getElementById('cont').textContent='Frase '+(k+1)+' de '+FRASES.length;
+  document.getElementById('placar').textContent=pontos+' pontos';
+  var nomes=TURMA.map(function(p){ return p.n; }).sort(function(){ return Math.random()-0.5; });
+  var h='<div class="balao">'+esc(it.f)+'</div>';
+  h+='<div class="pergunta">Quem falou isso?</div><div class="ops">';
+  nomes.forEach(function(n){
+    h+='<button class="sec" style="border-color:'+cor(n)+'" onclick="responde(\''+n+'\')">'+esc(n)+'</button>';
+  });
+  h+='</div>';
+  h+='<div class="dica" id="dica"><b>Pista</b>'+esc(it.d)+'</div>';
+  h+='<div class="btns"><button class="ouro" id="btnDica" onclick="mostraDica()">Quero uma pista</button></div>';
+  document.getElementById('card').innerHTML=h;
+}
+
+function mostraDica(){
+  document.getElementById('dica').style.display='block';
+  document.getElementById('btnDica').disabled=true;
+}
+
+function responde(escolha){
+  var it=FRASES[ordem[k]];
+  var acertou=(escolha===it.q);
+  pontos+=acertou?10:5;
+  document.getElementById('placar').textContent=pontos+' pontos';
+  var h='<div class="balao">'+esc(it.f)+'</div>';
+  h+='<div class="resp"><div class="veredito" style="color:'+cor(it.q)+'">'+(acertou?'Isso! Foi '+esc(it.q)+'.':'Era '+esc(it.q)+'.')+'</div>';
+  h+='<div class="porque"><b>Por quê</b>'+esc(it.p)+'</div>';
+  h+='<div class="inverso" id="inverso"><b>Troca de lado</b>Agora você inventa uma frase que '+esc(it.q)+' falaria, e eu adivinho se combina ou não.</div>';
+  h+='<div class="btns">';
+  h+='<button class="coral" onclick="proxima()">Próxima frase</button>';
+  h+='<button class="sec" onclick="trocaLado()">Trocar de lado</button>';
+  h+='<button class="sec" onclick="encerra()">Parar por aqui</button>';
+  h+='</div></div>';
+  document.getElementById('card').innerHTML=h;
+}
+
+function trocaLado(){ document.getElementById('inverso').style.display='block'; }
+
+function proxima(){
+  if(k<FRASES.length-1){ k++; desenha(); }
+  else encerra();
+}
+
+function encerra(){
+  var h='<div class="fim"><div class="big">'+pontos+' pontos</div>';
+  h+='<div style="color:#7A635D">Frases ouvidas: '+(k+1)+'.</div>';
+  h+='<ul class="lista">';
+  h+='<li>Qual dos quatro é o mais fácil de reconhecer?</li>';
+  h+='<li>Você conhece alguém que fala tipo Nando? E tipo Bel?</li>';
+  h+='<li>Qual deles seria mais difícil de entender na vida real?</li>';
+  h+='</ul>';
+  h+='<div class="btns" style="justify-content:center"><button class="coral" onclick="reinicia()">Jogar de novo</button></div></div>';
+  document.getElementById('card').innerHTML=h;
+}
+
+function reinicia(){
+  pontos=0; k=0;
+  ordem=FRASES.map(function(_,i){ return i; }).sort(function(){ return Math.random()-0.5; });
+  desenha();
+}
+
+desenha();
+</script>
+</body>
+</html>
