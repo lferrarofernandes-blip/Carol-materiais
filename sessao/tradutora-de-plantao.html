@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tradutora de Plantão</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;background:#F7F2E7;color:#26343A;padding:18px 14px;line-height:1.55}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:30px;color:#2B5E73;letter-spacing:.5px}
+.sub{color:#6E7D83;font-size:14px;margin:4px 0 16px}
+.topo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.contador{background:#2B5E73;color:#fff;border-radius:20px;padding:7px 16px;font-size:13px;letter-spacing:1px;text-transform:uppercase}
+.barra{flex:1;min-width:140px;height:8px;background:#E4DCCA;border-radius:4px;overflow:hidden}
+.barra div{height:100%;background:#E0A93B;transition:width .3s}
+.card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 6px 18px rgba(38,52,58,.10);border:1px solid #E8E0D0}
+.quem{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.ava{width:44px;height:44px;border-radius:50%;background:#2B5E73;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:bold;flex:0 0 44px}
+.quem .nome{font-size:17px;font-weight:bold}
+.quem .legenda{font-size:12px;color:#8A959A;letter-spacing:1px;text-transform:uppercase}
+.balao{background:#EEF4F6;border-radius:4px 16px 16px 16px;padding:16px 18px;font-size:17px;line-height:1.6}
+.pedido{margin-top:14px;font-size:15px;color:#6E7D83;font-style:italic}
+.oficial{display:none;margin-top:16px;background:#FFF6E2;border-left:5px solid #E0A93B;border-radius:0 12px 12px 0;padding:14px 16px;font-size:16px}
+.oficial b{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#A3791B;margin-bottom:4px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+button{font-family:inherit;font-size:15px;padding:13px 18px;border:none;border-radius:12px;background:#2B5E73;color:#fff;cursor:pointer;transition:transform .08s}
+button:active{transform:scale(.97)}
+button.alt{background:#fff;color:#26343A;border:2px solid #DCD3C1}
+button.ouro{background:#E0A93B;color:#26343A}
+button:disabled{opacity:.35;cursor:default}
+.fim{text-align:center;padding:20px 10px}
+.fim .big{font-size:27px;font-weight:bold;color:#2B5E73;margin-bottom:10px}
+.fim p{color:#6E7D83;margin-bottom:8px}
+.lista{text-align:left;font-size:15px;color:#6E7D83;margin:16px 0}
+.lista li{margin:7px 0 7px 18px}
+.nota{margin-top:18px;background:#EEF4F6;border-radius:14px;padding:14px 16px;font-size:13.5px;color:#55666D}
+.ficha{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#B3BCC0;margin-bottom:10px}
+footer{text-align:center;font-size:12px;color:#A3ADB1;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Tradutora de Plantão</h1>
+<div class="sub">As pessoas mandam mensagem quando não entendem o que alguém quis dizer. Quem traduz é você.</div>
+
+<div class="topo">
+  <div class="contador" id="contador">Atendimento 1 de 30</div>
+  <div class="barra"><div id="barra" style="width:3%"></div></div>
+</div>
+
+<div class="card" id="card"></div>
+
+<div class="nota">
+  Aqui não tem pontuação nem resposta certa escolhida numa lista. Você explica com suas palavras, do jeito que explicaria para a pessoa que perguntou. Depois dá para abrir a resposta oficial e comparar.
+</div>
+
+<footer>Feito para Carol</footer>
+</div>
+
+<script>
+const ITENS=[
+{
+"id": 1,
+"bloco": "Ditado",
+"remetente": "Téo",
+"mensagem": "Minha tia é cabeleireira e vive com o cabelo preso de qualquer jeito. Minha avó olhou e falou: casa de ferreiro, espeto de pau. O que ela quis dizer?",
+"resposta": "Que quem entende muito de uma coisa às vezes é justamente quem não aplica isso em casa ou na própria vida."
+},
+{
+"id": 2,
+"bloco": "Ditado",
+"remetente": "Manu",
+"mensagem": "Eu ia trocar meu fone, que funciona bem, por dois usados que eu nem sei se prestam. Meu irmão disse: mais vale um pássaro na mão do que dois voando.",
+"resposta": "Que é melhor garantir o que já se tem do que arriscar perder tudo por algo incerto."
+},
+{
+"id": 3,
+"bloco": "Ditado",
+"remetente": "Rafa",
+"mensagem": "Perdi a primeira partida e o menino tirou sarro de mim. Meu primo falou baixinho: quem ri por último ri melhor.",
+"resposta": "Que quem está ganhando agora pode não ganhar no fim. O que conta é o resultado final, não o começo."
+},
+{
+"id": 4,
+"bloco": "Ditado",
+"remetente": "Bia",
+"mensagem": "Estou juntando dinheiro bem devagarinho e achei que nunca ia dar. Minha mãe falou: de grão em grão a galinha enche o papo.",
+"resposta": "Que juntando pouquinho de cada vez a pessoa chega lá. É incentivo, não é crítica."
+},
+{
+"id": 5,
+"bloco": "Ditado",
+"remetente": "Vini",
+"mensagem": "Terminei o trabalho em quinze minutos e a professora olhou e falou: a pressa é inimiga da perfeição.",
+"resposta": "Que ele fez rápido demais e por isso ficou malfeito. É uma crítica educada."
+},
+{
+"id": 6,
+"bloco": "Ditado",
+"remetente": "Lu",
+"mensagem": "Meu colega vivia provocando todo mundo e agora ninguém quer ficar no grupo dele. Minha avó falou: quem semeia vento colhe tempestade.",
+"resposta": "Que quem trata mal os outros acaba sofrendo uma consequência ainda maior depois."
+},
+{
+"id": 7,
+"bloco": "Ditado",
+"remetente": "Nina",
+"mensagem": "Minha irmã ficou me provocando e eu não respondi nada. Minha mãe disse: quando um não quer, dois não brigam.",
+"resposta": "Que a briga só acontece se as duas pessoas entrarem. Não responder já encerrou."
+},
+{
+"id": 8,
+"bloco": "Ditado",
+"remetente": "Caio",
+"mensagem": "Comprei um carregador bem baratinho e ele queimou em uma semana. Meu pai falou: o barato sai caro.",
+"resposta": "Que economizar numa coisa ruim acaba custando mais caro depois, porque tem que comprar de novo."
+},
+{
+"id": 9,
+"bloco": "Ditado",
+"remetente": "Dani",
+"mensagem": "Minha mãe chegou do trabalho e falou: hoje eu tive que engolir muito sapo.",
+"resposta": "Que ela teve que aguentar calada coisas desagradáveis, sem poder responder."
+},
+{
+"id": 10,
+"bloco": "Ditado",
+"remetente": "Zeca",
+"mensagem": "Minha prima falou: depois daquela conversa eu fiquei com a pulga atrás da orelha.",
+"resposta": "Que ela ficou desconfiada, achando que tinha alguma coisa estranha ali."
+},
+{
+"id": 11,
+"bloco": "Ironia",
+"remetente": "Manu",
+"mensagem": "Minha amiga tirou nota baixa, olhou a prova, deu um sorriso e falou com a voz bem seca: nossa, arrasei.",
+"resposta": "Ela não arrasou. Está decepcionada e falou por ironia. O sorriso não combina com a voz seca, e aqui quem manda é a voz."
+},
+{
+"id": 12,
+"bloco": "Ironia",
+"remetente": "Bia",
+"mensagem": "Pedi desculpa e minha prima respondeu: imagina, está tudo bem. Mas falou olhando para o celular e não falou mais nada comigo o resto do dia.",
+"resposta": "Provavelmente não está tudo bem. As palavras dizem uma coisa e o comportamento depois diz outra."
+},
+{
+"id": 13,
+"bloco": "Ironia",
+"remetente": "Téo",
+"mensagem": "Mostrei minha redação pro meu irmão e ele falou: ficou ótima mesmo, sério. E já foi saindo do quarto.",
+"resposta": "A saída rápida não combina com o elogio. Pode ser que ele não tenha lido direito. Dá para perguntar o que ele achou de alguma parte específica."
+},
+{
+"id": 14,
+"bloco": "Ironia",
+"remetente": "Nina",
+"mensagem": "Minha tia me viu e falou: nossa, como você cresceu! E deu risada.",
+"resposta": "Não tem nada escondido. É surpresa mesmo, do jeito que tia fala. Não é crítica."
+},
+{
+"id": 15,
+"bloco": "Ironia",
+"remetente": "Caio",
+"mensagem": "A professora devolveu meu trabalho e falou só: bom, você entregou.",
+"resposta": "Isso não foi elogio. Provavelmente ela achou que faltou coisa. O melhor é perguntar o que faltou, não ficar adivinhando."
+},
+{
+"id": 16,
+"bloco": "Ironia",
+"remetente": "Lu",
+"mensagem": "Minha amiga falou com a voz animada: que legal que você foi! E depois ficou calada o resto do dia.",
+"resposta": "A frase foi positiva mas o resto do dia não combinou. Vale perguntar direto se ela ficou chateada com alguma coisa."
+},
+{
+"id": 17,
+"bloco": "Ironia",
+"remetente": "Dani",
+"mensagem": "Mandei um áudio pra minha amiga e ela respondeu só: ok.",
+"resposta": "Um ok sozinho não quer dizer que ela está brava. Pode ser pressa. Não dá para concluir nada só com isso."
+},
+{
+"id": 18,
+"bloco": "Ironia",
+"remetente": "Rafa",
+"mensagem": "Meu primo falou: adorei seu corte de cabelo. Mas falou olhando para o lado e segurando o riso.",
+"resposta": "O riso segurado não combina com o elogio. Provavelmente ele está tirando sarro, de brincadeira."
+},
+{
+"id": 19,
+"bloco": "Pedido indireto",
+"remetente": "Vini",
+"mensagem": "Meu pai chegou com as duas mãos cheias de sacola e falou: essa porta, hein.",
+"resposta": "Ele está pedindo para alguém abrir a porta para ele."
+},
+{
+"id": 20,
+"bloco": "Pedido indireto",
+"remetente": "Zeca",
+"mensagem": "Minha mãe passou pela sala e disse: que calor insuportável hoje.",
+"resposta": "Provavelmente quer que liguem o ventilador ou abram a janela."
+},
+{
+"id": 21,
+"bloco": "Pedido indireto",
+"remetente": "Bia",
+"mensagem": "Minha avó olhou para cima e disse: eu não alcanço essa prateleira de jeito nenhum.",
+"resposta": "Está pedindo ajuda para pegar alguma coisa lá em cima."
+},
+{
+"id": 22,
+"bloco": "Pedido indireto",
+"remetente": "Manu",
+"mensagem": "No meio da aula a professora falou: alguém aqui tem caneta sobrando?",
+"resposta": "Ela está pedindo uma caneta emprestada."
+},
+{
+"id": 23,
+"bloco": "Pedido indireto",
+"remetente": "Nina",
+"mensagem": "Minha amiga falou: acabou meu dinheiro e ainda falta a passagem de volta.",
+"resposta": "Pode ser um pedido indireto de ajuda. O melhor é perguntar se ela precisa de alguma coisa, em vez de adivinhar."
+},
+{
+"id": 24,
+"bloco": "Pedido indireto",
+"remetente": "Téo",
+"mensagem": "Meu irmão apareceu na porta do quarto e falou: já são nove da noite e esse som está alto demais.",
+"resposta": "Está pedindo para abaixar o som."
+},
+{
+"id": 25,
+"bloco": "Inferência",
+"remetente": "Lu",
+"mensagem": "Chamei minha prima pra sair três vezes e nas três ela falou ah, vou ver, e mudou de assunto.",
+"resposta": "Provavelmente ela não quer ir, mas não está conseguindo dizer isso diretamente. Três vezes já é padrão."
+},
+{
+"id": 26,
+"bloco": "Inferência",
+"remetente": "Caio",
+"mensagem": "Cheguei perto da roda e todo mundo parou de falar na hora.",
+"resposta": "Pode ser que estivessem falando de algo particular, que não tem a ver comigo. Não dá para concluir que era sobre mim."
+},
+{
+"id": 27,
+"bloco": "Inferência",
+"remetente": "Dani",
+"mensagem": "Minha amiga falou: pode vir na minha casa qualquer dia, só avisa antes.",
+"resposta": "O convite é de verdade, mas ela quer ser avisada. Não é convite de boca para livrar a cara."
+},
+{
+"id": 28,
+"bloco": "Inferência",
+"remetente": "Rafa",
+"mensagem": "Emprestei meu caderno pro colega e ele devolveu sem falar nada, com uma folha arrancada.",
+"resposta": "Provavelmente ele arrancou e não quis contar. Vale perguntar com calma, sem acusar."
+},
+{
+"id": 29,
+"bloco": "Inferência",
+"remetente": "Zeca",
+"mensagem": "Mandei mensagem, a pessoa visualizou e não respondeu. No dia seguinte respondeu normal, como se nada fosse.",
+"resposta": "Na maior parte das vezes é só distração ou falta de tempo. Não é sinal de briga."
+},
+{
+"id": 30,
+"bloco": "Inferência",
+"remetente": "Vini",
+"mensagem": "Minha amiga falou: hoje eu vou sentar com a Bia, tá? E saiu correndo.",
+"resposta": "Pode ser só a combinação daquele dia. Não dá para concluir que ela está me trocando. Falta informação."
+}
+];
+
+let i=0;
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function desenha(){
+  const it=ITENS[i];
+  document.getElementById('contador').textContent='Atendimento '+(i+1)+' de '+ITENS.length;
+  document.getElementById('barra').style.width=Math.round(((i+1)/ITENS.length)*100)+'%';
+  let h='<div class="ficha">Ficha '+it.id+'</div>';
+  h+='<div class="quem"><div class="ava">'+esc(it.remetente.charAt(0))+'</div><div>';
+  h+='<div class="nome">'+esc(it.remetente)+'</div>';
+  h+='<div class="legenda">precisa de uma tradução</div></div></div>';
+  h+='<div class="balao">'+esc(it.mensagem)+'</div>';
+  h+='<div class="pedido">O que será que a pessoa quis dizer?</div>';
+  h+='<div class="oficial" id="oficial"><b>Resposta oficial da tradutora</b>'+esc(it.resposta)+'</div>';
+  h+='<div class="btns">';
+  h+='<button class="ouro" onclick="abrir()" id="btnAb">Ver a resposta oficial</button>';
+  h+='<button onclick="proximo()">Próximo atendimento</button>';
+  h+='<button class="alt" onclick="anterior()"'+(i===0?' disabled':'')+'>Voltar</button>';
+  h+='</div>';
+  document.getElementById('card').innerHTML=h;
+}
+
+function abrir(){
+  document.getElementById('oficial').style.display='block';
+  document.getElementById('btnAb').disabled=true;
+}
+function proximo(){
+  if(i<ITENS.length-1){ i++; desenha(); window.scrollTo({top:0,behavior:'smooth'}); }
+  else fim();
+}
+function anterior(){
+  if(i>0){ i--; desenha(); }
+}
+function fim(){
+  let h='<div class="fim"><div class="big">Plantão encerrado</div>';
+  h+='<p>Trinta atendimentos, todos com situação nova.</p>';
+  h+='<ul class="lista">';
+  h+='<li>Qual mensagem foi a mais difícil de traduzir?</li>';
+  h+='<li>Teve alguma em que a resposta oficial te surpreendeu?</li>';
+  h+='<li>Quais eram daquelas que não tinham nada escondido?</li>';
+  h+='<li>Se chegasse uma mensagem parecida amanhã, o que você faria diferente?</li>';
+  h+='</ul>';
+  h+='<div class="btns" style="justify-content:center"><button onclick="reinicia()">Abrir o plantão de novo</button></div></div>';
+  document.getElementById('card').innerHTML=h;
+  document.getElementById('contador').textContent='Plantão encerrado';
+  document.getElementById('barra').style.width='100%';
+}
+function reinicia(){ i=0; desenha(); }
+
+desenha();
+</script>
+</body>
+</html>
